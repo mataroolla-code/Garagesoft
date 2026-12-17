@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Стартап-Симулятор</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #273549;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --orange: #f97316;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    user-select: none;
+  }
+  .app { padding: 12px 12px 84px; max-width: 500px; margin: 0 auto; }
+  .header {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid #334155; border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  }
+  .company { font-size: 18px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .company button { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13px; color: var(--muted); }
+  .stats b { color: var(--text); }
+  .balance-big { font-size: 26px; font-weight: 800; color: var(--green); margin: 6px 0; }
+  .click-area { position: relative; text-align: center; margin: 14px 0; }
+  .click-btn {
+    width: 100%; padding: 22px; font-size: 20px; font-weight: 800;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: white; border: none; border-radius: 20px; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(59,130,246,0.35);
+    transition: transform 0.08s;
+  }
+  .click-btn:active { transform: scale(0.96); }
+  .float-text {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+    font-weight: 800; color: var(--green); pointer-events: none;
+    animation: floatUp 0.8s ease-out forwards; font-size: 20px;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -60px) scale(1.3); }
+  }
+  .event-banner {
+    background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.4);
+    border-radius: 12px; padding: 10px; margin: 8px 0; font-size: 13px; text-align: center;
+  }
+  .tabs {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #111827; border-top: 1px solid #334155;
+    display: flex; justify-content: space-around; padding: 6px 0 10px; z-index: 100;
+  }
+  .tab-btn {
+    background: none; border: none; color: var(--muted);
+    font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; padding: 4px 10px; border-radius: 10px;
+  }
+  .tab-btn.active { color: var(--accent); background: rgba(59,130,246,0.12); }
+  .tab-btn span.icon { font-size: 20px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid #334155; border-radius: 14px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  .card p { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+  .buy-btn {
+    width: 100%; padding: 12px; border-radius: 12px; border: none;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+    background: var(--accent); color: white;
+  }
+  .buy-btn:disabled { background: #334155; color: #64748b; }
+  .buy-btn.green { background: var(--green); }
+  .buy-btn.orange { background: var(--orange); }
+  .buy-btn.red { background: var(--red); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .lvl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; border: 1px solid #475569; color: white;
+    padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 999;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4); max-width: 90%; text-align: center;
+    opacity: 0; transition: opacity 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="company">
+      <span id="companyName">🚀 GarageSoft</span>
+      <button onclick="renameCompany()">✏️</button>
+    </div>
+    <div class="balance-big" id="balance">0 ₽</div>
+    <div class="stats">
+      <div>👆 Клик: <b id="clickPower">+1 ₽</b></div>
+      <div>📈 Доход: <b id="income">+0 ₽/с</b></div>
+      <div>⚡ Множитель: <b id="mult">x1</b></div>
+      <div>🖱 Кликов: <b id="clicks">0</b></div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА ИГРА -->
+  <div id="tab-game" class="section active">
+    <div class="click-area">
+      <div id="floatContainer"></div>
+      <button class="click-btn" onclick="doClick()">💻 Написать код</button>
+    </div>
+    <button class="buy-btn green" onclick="collectIncome()" style="margin-bottom:10px;">
+      📈 Собрать доход (10 сек)
+    </button>
+    <div id="eventBanner" class="event-banner" style="display:none;"></div>
+    <div class="card">
+      <h3>📊 Статистика</h3>
+      <p>Всего заработано: <b id="totalEarned">0 ₽</b></p>
+      <p>Питчей у инвестора: <b id="pitches">0</b></p>
+      <p>IPO проведено: <b id="ipoLvl">0</b></p>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА МАГАЗИН -->
+  <div id="tab-shop" class="section">
+    <div class="card">
+      <h3>💻 Ноутбук</h3>
+      <p>+1 ₽ к клику</p>
+      <div class="lvl">Уровень: <b id="laptopLvl">0</b></div>
+      <button class="buy-btn" id="btnLaptop" onclick="buy('laptop')">Купить</button>
+    </div>
+    <div class="card">
+      <h3>☕ Кофе-машина</h3>
+      <p>+2 ₽ к клику</p>
+      <div class="lvl">Уровень: <b id="coffeeLvl">0</b></div>
+      <button class="buy-btn" id="btnCoffee" onclick="buy('coffee')">Купить</button>
+    </div>
+    <div class="card">
+      <h3>🖥 Второй монитор</h3>
+      <p>+5 ₽ к клику</p>
+      <div class="lvl">Уровень: <b id="monitorLvl">0</b></div>
+      <button class="buy-btn" id="btnMonitor" onclick="buy('monitor')">Купить</button>
+    </div>
+    <div class="card">
+      <h3>🏢 Офис (Множитель)</h3>
+      <p>+1 к множителю клика и дохода</p>
+      <div class="lvl">Офисов: <b id="officeLvl">0</b></div>
+      <button class="buy-btn orange" id="btnOffice" onclick="buy('office')">Купить</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА КОМАНДА -->
+  <div id="tab-team" class="section">
+    <div class="card">
+      <h3>🧑‍💻 Джун-разработчик</h3>
+      <p>+1 ₽/сек пассивного дохода</p>
+      <div class="lvl">Нанято: <b id="junLvl">0</b></div>
+      <button class="buy-btn" id="btnJun" onclick="buy('jun')">Нанять</button>
+    </div>
+    <div class="card">
+      <h3>🎨 Дизайнер</h3>
+      <p>+5 ₽/сек пассивного дохода</p>
+      <div class="lvl">Нанято: <b id="designerLvl">0</b></div>
+      <button class="buy-btn" id="btnDesigner" onclick="buy('designer')">Нанять</button>
+    </div>
+    <div class="card">
+      <h3>📈 Маркетолог</h3>
+      <p>+20 ₽/сек пассивного дохода</p>
+      <div class="lvl">Нанято: <b id="marketerLvl">0</b></div>
+      <button class="buy-btn" id="btnMarketer" onclick="buy('marketer')">Нанять</button>
+    </div>
+    <div class="card">
+      <h3>🖥 Сервер</h3>
+      <p>+80 ₽/сек пассивного дохода</p>
+      <div class="lvl">Куплено: <b id="serverLvl">0</b></div>
+      <button class="buy-btn" id="btnServer" onclick="buy('server')">Купить</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА БИЗНЕС -->
+  <div id="tab-biz" class="section">
+    <div class="card">
+      <h3>🏦 Питч инвестору</h3>
+      <p id="pitchInfo">Нужно кликов: 10</p>
+      <button class="buy-btn orange" onclick="pitchInvestor()">🚀 Питчить</button>
+    </div>
+    <div class="card">
+      <h3>🚀 IPO (Престиж)</h3>
+      <p id="ipoInfo">Нужно заработать всего: 50 000 ₽</p>
+      <button class="buy-btn red" id="btnIpo" onclick="doIPO()">Провести IPO (+3 к множителю)</button>
+    </div>
+    <div class="card">
+      <h3>🏆 Достижения</h3>
+      <div id="achList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- НИЖНЯЯ НАВИГАЦИЯ -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('game', this)"><span class="icon">💻</span>Игра</button>
+  <button class="tab-btn" onclick="switchTab('shop', this)"><span class="icon">🛒</span>Магазин</button>
+  <button class="tab-btn" onclick="switchTab('team', this)"><span class="icon">👥</span>Команда</button>
+  <button class="tab-btn" onclick="switchTab('biz', this)"><span class="icon">🏆</span>Бизнес</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const tg = window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const DEFAULT_STATE = {
+  name: "GarageSoft",
+  balance: 0,
+  clickPower: 1,
+  income: 0,
+  mult: 1,
+  clicks: 0,
+  totalEarned: 0,
+  laptop: 0,
+  coffee: 0,
+  monitor: 0,
+  jun: 0,
+  designer: 0,
+  marketer: 0,
+  server: 0,
+  office: 0,
+  pitches: 0,
+  ipo: 0,
+  ach: {},
+  lastSeen: Math.floor(Date.now() / 1000)
+};
+
+let state = { ...DEFAULT_STATE };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("startup_sim_state");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...DEFAULT_STATE, ...parsed, ach: parsed.ach || {} };
+    }
+  } catch (e) {}
+  applyOfflineIncome();
+}
+
+function saveState() {
+  state.lastSeen = Math.floor(Date.now() / 1000);
+  try {
+    localStorage.setItem("startup_sim_state", JSON.stringify(state));
+  } catch (e) {}
+  if (tg && tg.CloudStorage) {
+    try {
+      tg.CloudStorage.setItem("startup_sim_state", JSON.stringify(state));
+    } catch (e) {}
+  }
+}
+
+function applyOfflineIncome() {
+  const now = Math.floor(Date.now() / 1000);
+  let elapsed = Math.max(0, now - (state.lastSeen || now));
+  if (elapsed > 28800) elapsed = 28800;
+  if (state.income > 0 && elapsed > 5) {
+    const earned = state.income * elapsed * state.mult;
+    state.balance += earned;
+    state.totalEarned += earned;
+    showToast(`💤 Пока тебя не было (${Math.floor(elapsed/60)} мин): +${fmt(earned)} ₽`);
+  }
+  state.lastSeen = now;
+  saveState();
+}
+
+function fmt(n) {
+  return Math.floor(n).toLocaleString("ru-RU");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function renameCompany() {
+  const newName = prompt("Название твоей компании:", state.name);
+  if (newName && newName.trim()) {
+    state.name = newName.trim().substring(0, 30);
+    saveState();
+    render();
+    showToast("🏢 Компания переименована!");
+  }
+}
+
+function doClick() {
+  let gain = state.clickPower * state.mult;
+  state.clicks++;
+  let eventMsg = "";
+
+  if (state.clicks % 7 === 0) {
+    const bonus = (state.clickPower * 5 + 10) * state.mult;
+    gain += bonus;
+    eventMsg = `🎉 Ивент: +${fmt(bonus)} ₽ (залетел хайп в соцсетях!)`;
+  } else if (state.clicks % 11 === 0) {
+    const bonus = (state.clickPower * 3 + 5) * state.mult;
+    gain += bonus;
+    eventMsg = `💡 Ивент: +${fmt(bonus)} ₽ (нашли баг, но назвали фичей)`;
+  } else if (state.clicks % 13 === 0) {
+    eventMsg = "😅 Сеньор ушёл к конкурентам, но передумал";
+  }
+
+  state.balance += gain;
+  state.totalEarned += gain;
+
+  const fc = document.getElementById("floatContainer");
+  const el = document.createElement("div");
+  el.className = "float-text";
+  el.textContent = `+${fmt(gain)} ₽`;
+  el.style.left = `${40 + Math.random() * 20}%`;
+  fc.appendChild(el);
+  setTimeout(() => el.remove(), 800);
+
+  if (eventMsg) {
+    const banner = document.getElementById("eventBanner");
+    banner.textContent = eventMsg;
+    banner.style.display = "block";
+  }
+
+  saveState();
+  render();
+}
+
+function collectIncome() {
+  if (state.income <= 0) {
+    showToast("У тебя пока нет сотрудников!");
+    return;
+  }
+  const earned = state.income * 10 * state.mult;
+  state.balance += earned;
+  state.totalEarned += earned;
+  saveState();
+  render();
+  showToast(`💵 Собрано +${fmt(earned)} ₽`);
+}
+
+const PRICES = {
+  laptop: () => 25 * (state.laptop + 1),
+  coffee: () => 100 * (state.coffee + 1),
+  monitor: () => 500 * (state.monitor + 1),
+  office: () => 2000 * (state.office + 1),
+  jun: () => 50 * (state.jun + 1),
+  designer: () => 300 * (state.designer + 1),
+  marketer: () => 1500 * (state.marketer + 1),
+  server: () => 8000 * (state.server + 1)
+};
+
+function buy(item) {
+  const price = PRICES[item]();
+  if (state.balance < price) {
+    showToast(`❌ Не хватает! Нужно ${fmt(price)} ₽`);
+    return;
+  }
+  state.balance -= price;
+
+  if (item === "laptop") { state.laptop++; state.clickPower += 1; }
+  if (item === "coffee") { state.coffee++; state.clickPower += 2; }
+  if (item === "monitor") { state.monitor++; state.clickPower += 5; }
+  if (item === "office") { state.office++; state.mult += 1; }
+  if (item === "jun") { state.jun++; state.income += 1; }
+  if (item === "designer") { state.designer++; state.income += 5; }
+  if (item === "marketer") { state.marketer++; state.income += 20; }
+  if (item === "server") { state.server++; state.income += 80; }
+
+  saveState();
+  render();
+  showToast(`✅ Куплено!`);
+}
+
+function pitchInvestor() {
+  const need = (state.pitches + 1) * 10;
+  if (state.clicks < need) {
+    showToast(`Нужно ещё кликов: ${need - state.clicks}`);
+    return;
+  }
+  state.pitches++;
+  const r = Math.floor(Math.random() * 4);
+  let msg = "";
+
+  if (r === 0) {
+    const bonus = (100 + state.clickPower * 10 + state.income * 20) * state.mult;
+    state.balance += bonus;
+    state.totalEarned += bonus;
+    msg = `💸 Ангел поверил! +${fmt(bonus)} ₽`;
+  } else if (r === 1) {
+    state.clickPower += 5;
+    msg = "🚀 Ментор научил жать код быстрее! Клик +5 ₽";
+  } else if (r === 2) {
+    state.income += 10;
+    msg = "📈 Инвестор привёл клиентов! Доход +10 ₽/сек";
+  } else {
+    const bonus = 50 * state.mult;
+    state.balance += bonus;
+    state.totalEarned += bonus;
+    msg = `🤷 Отказ, но дал ${fmt(bonus)} ₽ на кофе`;
+  }
+
+  saveState();
+  render();
+  showToast(msg);
+}
+
+function doIPO() {
+  if (state.totalEarned < 50000) {
+    showToast("❌ Нужно 50 000 ₽ всего заработка!");
+    return;
+  }
+  if (!confirm("Провести IPO? Баланс, команда, офисы и апгрейды сбросятся, но ты получишь +3 к множителю навсегда!")) return;
+
+  const keptMult = state.mult + 3;
+  const keptIpo = state.ipo + 1;
+  const keptAch = state.ach;
+  const keptName = state.name;
+
+  state = { ...DEFAULT_STATE };
+  state.mult = keptMult;
+  state.ipo = keptIpo;
+  state.ach = keptAch;
+  state.name = keptName;
+  state.lastSeen = Math.floor(Date.now() / 1000);
+
+  saveState();
+  render();
+  showToast(`🎉 IPO! Постоянный множитель x${keptMult}`);
+}
+
+const ACHIEVEMENTS = [
+  { id: "click10", title: "10 кликов", reward: 100, cond: () => state.clicks >= 10 },
+  { id: "team1", title: "Нанять первого сотрудника", reward: 200, cond: () => (state.jun + state.designer + state.marketer + state.server) >= 1 },
+  { id: "earn1000", title: "Заработать 1 000 ₽ всего", reward: 500, cond: () => state.totalEarned >= 1000 },
+  { id: "inc10", title: "Доход 10 ₽/сек", reward: 1000, cond: () => state.income >= 10 },
+  { id: "earn10000", title: "Заработать 10 000 ₽ всего", reward: 5000, cond: () => state.totalEarned >= 10000 }
+];
+
+function claimAch(id) {
+  const ach = ACHIEVEMENTS.find(a => a.id === id);
+  if (!ach || state.ach[id]) return;
+  if (!ach.cond()) { showToast("Условие ещё не выполнено"); return; }
+  state.ach[id] = true;
+  state.balance += ach.reward;
+  saveState();
+  render();
+  showToast(`🎁 Награда +${fmt(ach.reward)} ₽`);
+}
+
+function renderAch() {
+  const container = document.getElementById("achList");
+  container.innerHTML = "";
+  ACHIEVEMENTS.forEach(a => {
+    const done = !!state.ach[a.id];
+    const can = !done && a.cond();
+    const div = document.createElement("div");
+    div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #334155;font-size:13px;";
+    div.innerHTML = `
+      <div>${done ? "✅" : "⬜"} ${a.title} <span style="color:#94a3b8">(+${fmt(a.reward)} ₽)</span></div>
+      ${!done ? `<button class="buy-btn ${can ? 'green' : ''}" style="width:auto;padding:6px 10px;font-size:12px;" ${can ? '' : 'disabled'} onclick="claimAch('${a.id}')">Забрать</button>` : ""}
+    `;
+    container.appendChild(div);
+  });
+}
+
+function render() {
+  document.getElementById("companyName").textContent = `🚀 ${state.name}`;
+  document.getElementById("balance").textContent = `${fmt(state.balance)} ₽`;
+  document.getElementById("clickPower").textContent = `+${fmt(state.clickPower)} ₽`;
+  document.getElementById("income").textContent = `+${fmt(state.income)} ₽/с`;
+  document.getElementById("mult").textContent = `x${state.mult}`;
+  document.getElementById("clicks").textContent = fmt(state.clicks);
+  document.getElementById("totalEarned").textContent = `${fmt(state.totalEarned)} ₽`;
+  document.getElementById("pitches").textContent = fmt(state.pitches);
+  document.getElementById("ipoLvl").textContent = fmt(state.ipo);
+
+  // Магазин и команда
+  document.getElementById("laptopLvl").textContent = state.laptop;
+  document.getElementById("coffeeLvl").textContent = state.coffee;
+  document.getElementById("monitorLvl").textContent = state.monitor;
+  document.getElementById("officeLvl").textContent = state.office;
+
+  document.getElementById("btnLaptop").textContent = `Купить (${fmt(PRICES.laptop())} ₽)`;
+  document.getElementById("btnLaptop").disabled = state.balance < PRICES.laptop();
+
+  document.getElementById("btnCoffee").textContent = `Купить (${fmt(PRICES.coffee())} ₽)`;
+  document.getElementById("btnCoffee").disabled = state.balance < PRICES.coffee();
+
+  document.getElementById("btnMonitor").textContent = `Купить (${fmt(PRICES.monitor())} ₽)`;
+  document.getElementById("btnMonitor").disabled = state.balance < PRICES.monitor();
+
+  document.getElementById("btnOffice").textContent = `Купить (${fmt(PRICES.office())} ₽)`;
+  document.getElementById("btnOffice").disabled = state.balance < PRICES.office();
+
+  document.getElementById("junLvl").textContent = state.jun;
+  document.getElementById("designerLvl").textContent = state.designer;
+  document.getElementById("marketerLvl").textContent = state.marketer;
+  document.getElementById("serverLvl").textContent = state.server;
+
+  document.getElementById("btnJun").textContent = `Нанять (${fmt(PRICES.jun())} ₽)`;
+  document.getElementById("btnJun").disabled = state.balance < PRICES.jun();
+
+  document.getElementById("btnDesigner").textContent = `Нанять (${fmt(PRICES.designer())} ₽)`;
+  document.getElementById("btnDesigner").disabled = state.balance < PRICES.designer();
+
+  document.getElementById("btnMarketer").textContent = `Нанять (${fmt(PRICES.marketer())} ₽)`;
+  document.getElementById("btnMarketer").disabled = state.balance < PRICES.marketer();
+
+  document.getElementById("btnServer").textContent = `Купить (${fmt(PRICES.server())} ₽)`;
+  document.getElementById("btnServer").disabled = state.balance < PRICES.server();
+
+  // Бизнес
+  const needClicks = (state.pitches + 1) * 10;
+  document.getElementById("pitchInfo").textContent = state.clicks >= needClicks
+    ? "✅ Инвестор готов слушать!"
+    : `Нужно кликов: ${fmt(needClicks)} (сейчас ${fmt(state.clicks)})`;
+
+  document.getElementById("ipoInfo").textContent = state.totalEarned >= 50000
+    ? "✅ Готов к IPO! (+3 к множителю навсегда)"
+    : `Нужно заработать всего: 50 000 ₽ (сейчас ${fmt(state.totalEarned)} ₽)`;
+  document.getElementById("btnIpo").disabled = state.totalEarned < 50000;
+
+  renderAch();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(`tab-${name}`).classList.add("active");
+  btn.classList.add("active");
+}
+
+// Загрузка
+loadState();
+render();
+
+// Обновление при возврате в приложение
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    applyOfflineIncome();
+    render();
+  }
+});
+</script>
+</body>
+</html>

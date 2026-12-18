@@ -16,6 +16,8 @@
     --green: #22c55e;
     --orange: #f97316;
     --red: #ef4444;
+    --yellow: #eab308;
+    --purple: #a855f7;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -24,25 +26,60 @@
     background: var(--bg); color: var(--text);
     user-select: none;
   }
-  .app { padding: 12px 12px 84px; max-width: 500px; margin: 0 auto; }
+  .app { padding: 12px 12px 88px; max-width: 500px; margin: 0 auto; }
   .header {
     background: linear-gradient(135deg, #1e293b, #0f172a);
     border: 1px solid #334155; border-radius: 16px; padding: 14px; margin-bottom: 12px;
   }
   .company { font-size: 18px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
   .company button { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; color: var(--muted); }
   .stats b { color: var(--text); }
   .balance-big { font-size: 26px; font-weight: 800; color: var(--green); margin: 6px 0; }
+
+  .energy-box, .stage-box {
+    background: var(--card); border: 1px solid #334155; border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 12px;
+  }
+  .energy-top, .stage-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; margin-bottom: 6px;
+  }
+  .energy-top b { color: var(--yellow); }
+  .stage-top b { color: var(--purple); }
+  .stage-sub { font-size: 11px; color: var(--muted); }
+  .energy-timer { font-size: 11px; color: var(--muted); }
+  .energy-bar-bg, .stage-bar-bg {
+    width: 100%; height: 10px; background: #0f172a; border-radius: 6px; overflow: hidden;
+    border: 1px solid #334155;
+  }
+  .stage-bar-bg { height: 8px; margin-top: 6px; }
+  .energy-bar-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #eab308, #f59e0b);
+    transition: width 0.2s ease;
+    border-radius: 6px;
+  }
+  .stage-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #a855f7, #d946ef);
+    transition: width 0.25s ease;
+    border-radius: 6px;
+  }
+
   .click-area { position: relative; text-align: center; margin: 14px 0; }
   .click-btn {
     width: 100%; padding: 22px; font-size: 20px; font-weight: 800;
     background: linear-gradient(135deg, #2563eb, #3b82f6);
     color: white; border: none; border-radius: 20px; cursor: pointer;
     box-shadow: 0 8px 24px rgba(59,130,246,0.35);
-    transition: transform 0.08s;
+    transition: transform 0.08s, background 0.2s;
   }
   .click-btn:active { transform: scale(0.96); }
+  .click-btn.disabled {
+    background: #334155; color: #64748b;
+    box-shadow: none;
+  }
   .float-text {
     position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
     font-weight: 800; color: var(--green); pointer-events: none;
@@ -59,34 +96,61 @@
   .tabs {
     position: fixed; bottom: 0; left: 0; right: 0;
     background: #111827; border-top: 1px solid #334155;
-    display: flex; justify-content: space-around; padding: 6px 0 10px; z-index: 100;
+    display: flex; justify-content: space-around; padding: 5px 0 8px; z-index: 100;
   }
   .tab-btn {
     background: none; border: none; color: var(--muted);
-    font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-    cursor: pointer; padding: 4px 10px; border-radius: 10px;
+    font-size: 9px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; padding: 3px 4px; border-radius: 10px;
   }
   .tab-btn.active { color: var(--accent); background: rgba(59,130,246,0.12); }
-  .tab-btn span.icon { font-size: 20px; }
+  .tab-btn span.icon { font-size: 18px; }
   .section { display: none; }
   .section.active { display: block; }
   .card {
     background: var(--card); border: 1px solid #334155; border-radius: 14px;
     padding: 12px; margin-bottom: 10px;
   }
+  .card.locked { opacity: 0.65; border-style: dashed; }
   .card h3 { margin: 0 0 8px; font-size: 15px; }
   .card p { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
   .buy-btn {
     width: 100%; padding: 12px; border-radius: 12px; border: none;
     font-weight: 700; font-size: 14px; cursor: pointer;
     background: var(--accent); color: white;
+    transition: opacity 0.15s;
   }
   .buy-btn:disabled { background: #334155; color: #64748b; }
   .buy-btn.green { background: var(--green); }
   .buy-btn.orange { background: var(--orange); }
   .buy-btn.red { background: var(--red); }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .lvl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .lock-badge {
+    display: inline-block; background: rgba(168,85,247,0.18); color: #d8b4fe;
+    border: 1px solid rgba(168,85,247,0.4); border-radius: 8px;
+    padding: 2px 8px; font-size: 11px; font-weight: 700; margin-bottom: 6px;
+  }
+  .owned-badge {
+    display: inline-block; background: rgba(34,197,94,0.18); color: #86efac;
+    border: 1px solid rgba(34,197,94,0.4); border-radius: 8px;
+    padding: 2px 8px; font-size: 11px; font-weight: 700; margin-bottom: 6px;
+  }
+
+  /* Реальные фото в карточках */
+  .photo-wrap {
+    position: relative;
+    width: 100%;
+    height: 150px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    background: #0f172a;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #334155;
+  }
+  .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-wrap .emoji-big { font-size: 52px; }
+
   .toast {
     position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
     background: #1e293b; border: 1px solid #475569; color: white;
@@ -109,29 +173,48 @@
       <div>👆 Клик: <b id="clickPower">+1 ₽</b></div>
       <div>📈 Доход: <b id="income">+0 ₽/с</b></div>
       <div>⚡ Множитель: <b id="mult">x1</b></div>
+      <div>🚗 Автопарк: <b id="carBonusText">+0%</b></div>
+      <div>🏛 Налог: <b id="taxRateTop">13%</b></div>
       <div>🖱 Кликов: <b id="clicks">0</b></div>
     </div>
   </div>
 
-  <!-- ВКЛАДКА ИГРА -->
   <div id="tab-game" class="section active">
+    <div class="energy-box">
+      <div class="energy-top">
+        <div>⚡ Энергия: <b id="energyText">100 / 100</b></div>
+        <div class="energy-timer" id="energyTimer">Полная</div>
+      </div>
+      <div class="energy-bar-bg">
+        <div class="energy-bar-fill" id="energyBar"></div>
+      </div>
+    </div>
+
+    <div class="stage-box">
+      <div class="stage-top">
+        <div>🏆 Этап компании: <b id="stageText">1 (IPO x0)</b></div>
+        <div class="stage-sub" id="stageUnlocked">Город: 2 / 7</div>
+      </div>
+      <div class="stage-sub" id="stageNext">После IPO #1 откроются: ТРЦ Планета, Предмостная площадь</div>
+      <div class="stage-bar-bg">
+        <div class="stage-bar-fill" id="stageBar"></div>
+      </div>
+    </div>
+
     <div class="click-area">
       <div id="floatContainer"></div>
-      <button class="click-btn" onclick="doClick()">💻 Написать код</button>
+      <button class="click-btn" id="clickBtn" onclick="doClick()">💻 Написать код</button>
     </div>
-    <button class="buy-btn green" onclick="collectIncome()" style="margin-bottom:10px;">
-      📈 Собрать доход (10 сек)
-    </button>
     <div id="eventBanner" class="event-banner" style="display:none;"></div>
     <div class="card">
       <h3>📊 Статистика</h3>
       <p>Всего заработано: <b id="totalEarned">0 ₽</b></p>
       <p>Питчей у инвестора: <b id="pitches">0</b></p>
       <p>IPO проведено: <b id="ipoLvl">0</b></p>
+      <p>Уплачено налогов: <b id="taxPaidStat">0 ₽</b></p>
     </div>
   </div>
 
-  <!-- ВКЛАДКА МАГАЗИН -->
   <div id="tab-shop" class="section">
     <div class="card">
       <h3>💻 Ноутбук</h3>
@@ -157,9 +240,20 @@
       <div class="lvl">Офисов: <b id="officeLvl">0</b></div>
       <button class="buy-btn orange" id="btnOffice" onclick="buy('office')">Купить</button>
     </div>
+    <div class="card">
+      <h3>⚡ Батарея побольше</h3>
+      <p>+10 к максимуму энергии</p>
+      <div class="lvl">Уровень: <b id="energyMaxLvl">0</b></div>
+      <button class="buy-btn" id="btnEnergyMax" onclick="buy('energyMax')">Купить</button>
+    </div>
+    <div class="card">
+      <h3>🔄 Быстрая зарядка</h3>
+      <p>Восстановление энергии быстрее на 0.25 сек</p>
+      <div class="lvl">Уровень: <b id="energyRegenLvl">0</b></div>
+      <button class="buy-btn" id="btnEnergyRegen" onclick="buy('energyRegen')">Купить</button>
+    </div>
   </div>
 
-  <!-- ВКЛАДКА КОМАНДА -->
   <div id="tab-team" class="section">
     <div class="card">
       <h3>🧑‍💻 Джун-разработчик</h3>
@@ -187,7 +281,19 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА БИЗНЕС -->
+  <div id="tab-city" class="section">
+    <div id="cityList"></div>
+  </div>
+
+  <div id="tab-car" class="section">
+    <div class="card" style="border-color:#3b82f6;">
+      <h3>🚗 Российский автопарк LADA / ВАЗ</h3>
+      <p>Каждая купленная машина даёт <b>+2% к клику и доходу</b> навсегда. Коллекция: от ВАЗ-2101 до LADA Iskra.</p>
+      <div class="lvl">Куплено машин: <b id="carsCountText">0</b> / <span id="carsTotalText">0</span> • Бонус: <b id="carsBonusText">+0%</b></div>
+    </div>
+    <div id="carList"></div>
+  </div>
+
   <div id="tab-biz" class="section">
     <div class="card">
       <h3>🏦 Питч инвестору</h3>
@@ -196,8 +302,14 @@
     </div>
     <div class="card">
       <h3>🚀 IPO (Престиж)</h3>
-      <p id="ipoInfo">Нужно заработать всего: 50 000 ₽</p>
-      <button class="buy-btn red" id="btnIpo" onclick="doIPO()">Провести IPO (+3 к множителю)</button>
+      <p id="ipoInfo">Нужно заработать всего: 10 000 000 ₽</p>
+      <button class="buy-btn red" id="btnIpo" onclick="doIPO()">Провести IPO (+3 к множителю, новый этап)</button>
+    </div>
+    <div class="card">
+      <h3>🏛 Налоговая служба (ФНС)</h3>
+      <p id="taxInfo">Ставка налога: 13% • Авансовый платёж: 3% с баланса раз в 60 сек</p>
+      <p>Уплачено налогов всего: <b id="taxPaidBiz">0 ₽</b></p>
+      <p id="taxTimerInfo">До авансового платежа: 60 сек</p>
     </div>
     <div class="card">
       <h3>🏆 Достижения</h3>
@@ -206,11 +318,12 @@
   </div>
 </div>
 
-<!-- НИЖНЯЯ НАВИГАЦИЯ -->
 <div class="tabs">
   <button class="tab-btn active" onclick="switchTab('game', this)"><span class="icon">💻</span>Игра</button>
   <button class="tab-btn" onclick="switchTab('shop', this)"><span class="icon">🛒</span>Магазин</button>
   <button class="tab-btn" onclick="switchTab('team', this)"><span class="icon">👥</span>Команда</button>
+  <button class="tab-btn" onclick="switchTab('city', this)"><span class="icon">🏙</span>Город</button>
+  <button class="tab-btn" onclick="switchTab('car', this)"><span class="icon">🚗</span>Авто</button>
   <button class="tab-btn" onclick="switchTab('biz', this)"><span class="icon">🏆</span>Бизнес</button>
 </div>
 
@@ -219,6 +332,137 @@
 <script>
 const tg = window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
+
+const BASE_MAX_ENERGY = 100;
+const BASE_REGEN_MS = 3500;
+const MIN_REGEN_MS = 500;
+const MAX_REGEN_LEVEL = 12;
+const TAX_ADV_INTERVAL_MS = 60000;
+const TAX_ADV_PERCENT = 3;
+
+// Реальные фотографии мест города (Wikimedia Commons)
+const CITY_PLACES = [
+  {
+    id: "vkusno",
+    name: "Вкусно — и точка",
+    icon: "🍔",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Vkusno_i_tochka_restaraunt_at_VDNKh_in_Moscow_1.jpg",
+    basePrice: 2000,
+    baseIncome: 20,
+    ipoReq: 0,
+    desc: "Картошечка фри и бургеры, мимо которых не пройти"
+  },
+  {
+    id: "rostics",
+    name: "Ростикс",
+    icon: "🍗",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ростикс_на_улице_Вайнера_в_Екатеринбурге_2023-10-30.jpg",
+    basePrice: 5000,
+    baseIncome: 50,
+    ipoReq: 0,
+    desc: "Всегда свежие крылышки и очередь до вечера"
+  },
+  {
+    id: "planeta",
+    name: "ТРЦ Планета",
+    icon: "🏬",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Planet_shopping_mall_interior_1.jpg",
+    basePrice: 15000,
+    baseIncome: 150,
+    ipoReq: 1,
+    desc: "Торговый центр, куда едут со всего города"
+  },
+  {
+    id: "predmost",
+    name: "Предмостная площадь",
+    icon: "🌉",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Предмостная_площадь.jpg",
+    basePrice: 40000,
+    baseIncome: 400,
+    ipoReq: 1,
+    desc: "Место встречи и прогулок у Енисея"
+  },
+  {
+    id: "stolby",
+    name: "Красноярские Столбы",
+    icon: "🗿",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Красноярские_Столбы._Красноярск,_Красноярский_край.jpg",
+    basePrice: 100000,
+    baseIncome: 1000,
+    ipoReq: 2,
+    desc: "Легендарные скалы и поток туристов круглый год"
+  },
+  {
+    id: "tatyshev",
+    name: "Остров Татышев",
+    icon: "🏝",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ostrov_Tatyshev.jpg",
+    basePrice: 250000,
+    baseIncome: 2500,
+    ipoReq: 2,
+    desc: "Велосипеды, суслики и лучший парк города"
+  },
+  {
+    id: "bobrovy",
+    name: "Бобровый лог",
+    icon: "🦫",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Bobrovy_Log_zip_line_01.jpg",
+    basePrice: 600000,
+    baseIncome: 6000,
+    ipoReq: 3,
+    desc: "Горнолыжный курорт и фанпарк на склоне"
+  }
+];
+
+// Реальные фотографии автомобилей LADA / ВАЗ (Wikimedia Commons)
+const CARS = [
+  { id: "vaz2101", name: "ВАЗ-2101 «Копейка»", year: 1970, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ваз_2101.JPG", price: 15000, desc: "Легенда советского автопрома" },
+  { id: "vaz2103", name: "ВАЗ-2103 «Тройка»", year: 1972, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow_car_meet_2025-07-12_VAZ-2103_05.jpg", price: 35000, desc: "Первый люкс для народа" },
+  { id: "vaz2106", name: "ВАЗ-2106 «Шестёрка»", year: 1976, img: "https://commons.wikimedia.org/wiki/Special:FilePath/VAZ-2106_in_Warsaw,_Poland.jpg", price: 80000, desc: "Классика гаражей и дач" },
+  { id: "vaz2105", name: "ВАЗ-2105 «Пятёрка»", year: 1980, img: "https://commons.wikimedia.org/wiki/Special:FilePath/1990_Lada_2105_1.2_L_-_50755147388.jpg", price: 160000, desc: "Экономичная и неприхотливая" },
+  { id: "vaz2107", name: "ВАЗ-2107 «Семёрка»", year: 1982, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_2107_aka_Lada_Riva_October_1995_1452cc.jpg", price: 320000, desc: "Почти Mercedes по меркам СССР" },
+  { id: "vaz2108", name: "ВАЗ-2108 «Восьмёрка»", year: 1984, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Samara.JPG", price: 600000, desc: "Передний привод и клиновидный кузов" },
+  { id: "vaz2109", name: "ВАЗ-2109 «Девятка»", year: 1987, img: "https://commons.wikimedia.org/wiki/Special:FilePath/VAZ-2109_at_OMMMA_2011.jpg", price: 1000000, desc: "Мечта пацанов 90-х" },
+  { id: "vaz21099", name: "ВАЗ-21099 «Девяносто девятая»", year: 1990, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Forma.JPG", price: 1800000, desc: "Седан, который знают все" },
+  { id: "vaz2110", name: "ВАЗ-2110", year: 1995, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_110-VAZ-2110_(4713570255).jpg", price: 3000000, desc: "Десятка с обтекаемым дизайном" },
+  { id: "vaz2112", name: "ВАЗ-2112", year: 1999, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Vaz_2112.jpg", price: 5000000, desc: "Хэтчбек новой волны" },
+  { id: "kalina", name: "LADA Kalina", year: 2004, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Kalina.JPG", price: 8000000, desc: "Первый современный семейный хэтч" },
+  { id: "priora", name: "LADA Priora", year: 2007, img: "https://commons.wikimedia.org/wiki/Special:FilePath/LADA_Priora_2170_front.jpg", price: 12000000, desc: "Народный бестселлер нулевых" },
+  { id: "granta", name: "LADA Granta", year: 2011, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2014_Lada_Granta_219170_white_rear.jpg", price: 18000000, desc: "Самый доступный седан страны" },
+  { id: "largus", name: "LADA Largus", year: 2012, img: "https://commons.wikimedia.org/wiki/Special:FilePath/LADA_Largus_2021_(front)_01.png", price: 26000000, desc: "Универсал на все случаи жизни" },
+  { id: "niva", name: "LADA 4x4 / Niva Legend", year: 1977, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Niva_3-door_2019.jpg", price: 38000000, desc: "Внедорожник, покоривший мир" },
+  { id: "vesta", name: "LADA Vesta", year: 2015, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2020_Lada_Vesta_red_front.jpg", price: 55000000, desc: "Новое лицо АвтоВАЗа" },
+  { id: "xray", name: "LADA XRAY", year: 2016, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2016_Lada_XRAY_orange_rear.jpg", price: 80000000, desc: "Городской кроссовер с X-дизайном" },
+  { id: "niva_travel", name: "LADA Niva Travel", year: 2021, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2021_Lada_Niva_Travel_front.jpg", price: 115000000, desc: "Обновлённая Нива для путешествий" },
+  { id: "vesta_ng", name: "LADA Vesta NG", year: 2023, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2023_Lada_Vesta_white_front.jpg", price: 170000000, desc: "Веста нового поколения" },
+  { id: "aura", name: "LADA Aura", year: 2024, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2024_Lada_Aura_black_front.jpg", price: 250000000, desc: "Представительский седан бизнес-класса" },
+  { id: "iskra", name: "LADA Iskra", year: 2025, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2025_Lada_Iskra_white_front.jpg", price: 380000000, desc: "Свежайшая новинка российского автопрома" }
+];
+
+const SIBERIA_EVENTS = [
+  "🥶 Минус 35 — это не холод, это бодрящий стартап-режим!",
+  "🚗 Машина завелась с первого раза — уже повод для IPO!",
+  "🐿 Суслики на Татышеве требуют долю в стартапе!",
+  "🗿 Столбы покорены? Инвесторы впечатлены!",
+  "🥟 Пельмени с утра — и продуктивность +100%.",
+  "🧊 Сибирь закаляет: даже сервер в гараже не перегревается!",
+  "🦟 Комары на Енисее — первые бета-тестеры твоего продукта.",
+  "🌉 Перешёл мост через Енисей — считай прошёл онбординг.",
+  "❄️ Снег в мае? Значит, время масштабироваться!",
+  "🔥 Батареи горячие, как питч перед инвестором.",
+  "🧣 Шапка, шарф и щепотка сибирского оптимизма — весь твой стек.",
+  "🌊 Енисей течёт, а доход капает!",
+  "🚀 В Сибири даже ракеты запускают подальше от лишней суеты.",
+  "🐻 Медведь прошёл мимо офиса и кивнул — хороший знак.",
+  "🍗 Ростикс в минус 30 работает, а ты жалуешься на дедлайн?"
+];
+
+function photoBlock(img, emoji) {
+  if (img) {
+    return `<div class="photo-wrap"><img src="${img}" alt="" loading="lazy" onerror="this.parentNode.innerHTML='<span class=&quot;emoji-big&quot;>${emoji || '🖼'}</span>'"></div>`;
+  }
+  return `<div class="photo-wrap"><span class="emoji-big">${emoji || '🖼'}</span></div>`;
+}
 
 const DEFAULT_STATE = {
   name: "GarageSoft",
@@ -236,34 +480,89 @@ const DEFAULT_STATE = {
   marketer: 0,
   server: 0,
   office: 0,
+  energyMaxLvl: 0,
+  energyRegenLvl: 0,
+  city: {},
+  cars: {},
   pitches: 0,
   ipo: 0,
+  eventIndex: 0,
+  taxPaid: 0,
+  lastTaxCheck: Date.now(),
   ach: {},
+  energy: BASE_MAX_ENERGY,
+  lastEnergyTime: Date.now(),
   lastSeen: Math.floor(Date.now() / 1000)
 };
 
 let state = { ...DEFAULT_STATE };
+
+function getMaxEnergy() { return BASE_MAX_ENERGY + state.energyMaxLvl * 10; }
+function getRegenMs() { return Math.max(MIN_REGEN_MS, BASE_REGEN_MS - state.energyRegenLvl * 250); }
+
+function getBoughtCarsCount() {
+  if (!state.cars) return 0;
+  let c = 0;
+  CARS.forEach(car => { if (state.cars[car.id]) c++; });
+  return c;
+}
+function getCarBonusMult() { return 1 + getBoughtCarsCount() * 0.02; }
+function getTaxRate() { return Math.min(25, 13 + state.ipo * 2); }
+function getCityLvl(id) { return (state.city && state.city[id]) || 0; }
+function isCityUnlocked(place) { return state.ipo >= place.ipoReq; }
+
+function getCityIncome() {
+  let total = 0;
+  CITY_PLACES.forEach(p => { if (isCityUnlocked(p)) total += p.baseIncome * getCityLvl(p.id); });
+  return total;
+}
+function getCityPrice(place) {
+  const lvl = getCityLvl(place.id);
+  return Math.round(place.basePrice * Math.pow(1.5, lvl));
+}
+function getGrossIncomePerSec() { return (state.income + getCityIncome()) * state.mult * getCarBonusMult(); }
+function getNetIncomePerSec() { return getGrossIncomePerSec() * (1 - getTaxRate() / 100); }
+function getNetClickPower() { return state.clickPower * state.mult * getCarBonusMult() * (1 - getTaxRate() / 100); }
+
+function getUnlockedCityCount() {
+  let c = 0;
+  CITY_PLACES.forEach(p => { if (isCityUnlocked(p)) c++; });
+  return c;
+}
+function getNextUnlockInfo() {
+  const nextIpo = state.ipo + 1;
+  const names = CITY_PLACES.filter(p => p.ipoReq === nextIpo).map(p => p.name);
+  if (names.length === 0) return "Все места города открыты!";
+  return `После IPO #${nextIpo} откроются: ${names.join(", ")}`;
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem("startup_sim_state");
     if (raw) {
       const parsed = JSON.parse(raw);
-      state = { ...DEFAULT_STATE, ...parsed, ach: parsed.ach || {} };
+      state = {
+        ...DEFAULT_STATE,
+        ...parsed,
+        ach: parsed.ach || {},
+        city: parsed.city || {},
+        cars: parsed.cars || {}
+      };
+      if (typeof state.energy !== "number") state.energy = getMaxEnergy();
+      if (!state.lastEnergyTime) state.lastEnergyTime = Date.now();
+      if (typeof state.taxPaid !== "number") state.taxPaid = 0;
     }
   } catch (e) {}
+  state.lastTaxCheck = Date.now();
   applyOfflineIncome();
+  regenEnergy();
 }
 
 function saveState() {
   state.lastSeen = Math.floor(Date.now() / 1000);
-  try {
-    localStorage.setItem("startup_sim_state", JSON.stringify(state));
-  } catch (e) {}
+  try { localStorage.setItem("startup_sim_state", JSON.stringify(state)); } catch (e) {}
   if (tg && tg.CloudStorage) {
-    try {
-      tg.CloudStorage.setItem("startup_sim_state", JSON.stringify(state));
-    } catch (e) {}
+    try { tg.CloudStorage.setItem("startup_sim_state", JSON.stringify(state)); } catch (e) {}
   }
 }
 
@@ -271,57 +570,104 @@ function applyOfflineIncome() {
   const now = Math.floor(Date.now() / 1000);
   let elapsed = Math.max(0, now - (state.lastSeen || now));
   if (elapsed > 28800) elapsed = 28800;
-  if (state.income > 0 && elapsed > 5) {
-    const earned = state.income * elapsed * state.mult;
+  const grossPerSec = getGrossIncomePerSec();
+  if (grossPerSec > 0 && elapsed > 5) {
+    const grossEarned = grossPerSec * elapsed;
+    const taxRate = getTaxRate();
+    const tax = grossEarned * (taxRate / 100);
+    const earned = grossEarned - tax;
+
     state.balance += earned;
     state.totalEarned += earned;
-    showToast(`💤 Пока тебя не было (${Math.floor(elapsed/60)} мин): +${fmt(earned)} ₽`);
+    state.taxPaid = (state.taxPaid || 0) + tax;
+
+    const mins = Math.floor(elapsed / 60);
+    const timeStr = mins >= 60 ? `${Math.floor(mins/60)} ч ${mins%60} мин` : `${mins} мин`;
+    showToast(`💤 Пока тебя не было (${timeStr}): +${fmt(earned)} ₽ (налог ${fmt(tax)} ₽ удержан)`);
   }
   state.lastSeen = now;
   saveState();
 }
 
-function fmt(n) {
-  return Math.floor(n).toLocaleString("ru-RU");
+function checkAdvanceTax() {
+  const now = Date.now();
+  if (!state.lastTaxCheck) state.lastTaxCheck = now;
+  if (now - state.lastTaxCheck >= TAX_ADV_INTERVAL_MS) {
+    const periods = Math.min(3, Math.floor((now - state.lastTaxCheck) / TAX_ADV_INTERVAL_MS));
+    state.lastTaxCheck = now;
+    if (state.balance > 100) {
+      const adv = Math.floor(state.balance * (TAX_ADV_PERCENT / 100) * periods);
+      if (adv > 0) {
+        state.balance -= adv;
+        state.taxPaid = (state.taxPaid || 0) + adv;
+        showToast(`🏛 ФНС списала авансовый платёж: -${fmt(adv)} ₽ (${TAX_ADV_PERCENT}%)`);
+        const banner = document.getElementById("eventBanner");
+        if (banner) {
+          banner.textContent = `🏛 Налоговая проверка: списан авансовый платёж -${fmt(adv)} ₽ (${TAX_ADV_PERCENT}% с баланса)`;
+          banner.style.display = "block";
+        }
+        saveState();
+      }
+    }
+  }
 }
+
+function regenEnergy() {
+  const now = Date.now();
+  const maxE = getMaxEnergy();
+  const regenMs = getRegenMs();
+  if (state.energy >= maxE) { state.energy = maxE; state.lastEnergyTime = now; return; }
+  const elapsed = now - state.lastEnergyTime;
+  if (elapsed >= regenMs) {
+    const regen = Math.floor(elapsed / regenMs);
+    state.energy = Math.min(maxE, state.energy + regen);
+    if (state.energy >= maxE) { state.lastEnergyTime = now; }
+    else { state.lastEnergyTime += regen * regenMs; }
+  }
+}
+
+function fmt(n) { return Math.floor(n).toLocaleString("ru-RU"); }
 
 function showToast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
 }
 
 function renameCompany() {
   const newName = prompt("Название твоей компании:", state.name);
   if (newName && newName.trim()) {
     state.name = newName.trim().substring(0, 30);
-    saveState();
-    render();
+    saveState(); render();
     showToast("🏢 Компания переименована!");
   }
 }
 
 function doClick() {
-  let gain = state.clickPower * state.mult;
-  state.clicks++;
-  let eventMsg = "";
+  regenEnergy();
+  const maxE = getMaxEnergy();
+  if (state.energy < 1) { showToast("😴 Энергия закончилась! Подожди немного..."); return; }
+  if (state.energy >= maxE) state.lastEnergyTime = Date.now();
+  state.energy -= 1;
 
-  if (state.clicks % 7 === 0) {
-    const bonus = (state.clickPower * 5 + 10) * state.mult;
-    gain += bonus;
-    eventMsg = `🎉 Ивент: +${fmt(bonus)} ₽ (залетел хайп в соцсетях!)`;
-  } else if (state.clicks % 11 === 0) {
-    const bonus = (state.clickPower * 3 + 5) * state.mult;
-    gain += bonus;
-    eventMsg = `💡 Ивент: +${fmt(bonus)} ₽ (нашли баг, но назвали фичей)`;
-  } else if (state.clicks % 13 === 0) {
-    eventMsg = "😅 Сеньор ушёл к конкурентам, но передумал";
-  }
+  const gross = state.clickPower * state.mult * getCarBonusMult();
+  const taxRate = getTaxRate();
+  const tax = gross * (taxRate / 100);
+  const gain = gross - tax;
 
+  state.taxPaid = (state.taxPaid || 0) + tax;
   state.balance += gain;
   state.totalEarned += gain;
+  state.clicks++;
+
+  let eventMsg = "";
+  if (state.clicks % 7 === 0) {
+    const idx = (state.eventIndex || 0) % SIBERIA_EVENTS.length;
+    eventMsg = SIBERIA_EVENTS[idx];
+    state.eventIndex = (idx + 1) % SIBERIA_EVENTS.length;
+  }
 
   const fc = document.getElementById("floatContainer");
   const el = document.createElement("div");
@@ -337,119 +683,138 @@ function doClick() {
     banner.style.display = "block";
   }
 
-  saveState();
-  render();
-}
-
-function collectIncome() {
-  if (state.income <= 0) {
-    showToast("У тебя пока нет сотрудников!");
-    return;
-  }
-  const earned = state.income * 10 * state.mult;
-  state.balance += earned;
-  state.totalEarned += earned;
-  saveState();
-  render();
-  showToast(`💵 Собрано +${fmt(earned)} ₽`);
+  saveState(); render();
 }
 
 const PRICES = {
-  laptop: () => 25 * (state.laptop + 1),
-  coffee: () => 100 * (state.coffee + 1),
-  monitor: () => 500 * (state.monitor + 1),
-  office: () => 2000 * (state.office + 1),
-  jun: () => 50 * (state.jun + 1),
-  designer: () => 300 * (state.designer + 1),
-  marketer: () => 1500 * (state.marketer + 1),
-  server: () => 8000 * (state.server + 1)
+  laptop: () => Math.round(25 * Math.pow(1.5, state.laptop)),
+  coffee: () => Math.round(100 * Math.pow(1.5, state.coffee)),
+  monitor: () => Math.round(500 * Math.pow(1.5, state.monitor)),
+  office: () => Math.round(2000 * Math.pow(1.5, state.office)),
+  energyMax: () => Math.round(5000 * Math.pow(1.6, state.energyMaxLvl)),
+  energyRegen: () => Math.round(5000 * Math.pow(1.6, state.energyRegenLvl)),
+  jun: () => Math.round(50 * Math.pow(1.5, state.jun)),
+  designer: () => Math.round(300 * Math.pow(1.5, state.designer)),
+  marketer: () => Math.round(1500 * Math.pow(1.5, state.marketer)),
+  server: () => Math.round(8000 * Math.pow(1.5, state.server))
 };
+
+function getIpoNeed() { return 10000000 + state.ipo * 500000; }
 
 function buy(item) {
   const price = PRICES[item]();
-  if (state.balance < price) {
-    showToast(`❌ Не хватает! Нужно ${fmt(price)} ₽`);
-    return;
-  }
+  if (state.balance < price) { showToast(`❌ Не хватает! Нужно ${fmt(price)} ₽`); return; }
+  if (item === "energyRegen" && state.energyRegenLvl >= MAX_REGEN_LEVEL) { showToast("⚡ Скорость зарядки уже на максимуме!"); return; }
+
   state.balance -= price;
 
   if (item === "laptop") { state.laptop++; state.clickPower += 1; }
   if (item === "coffee") { state.coffee++; state.clickPower += 2; }
   if (item === "monitor") { state.monitor++; state.clickPower += 5; }
   if (item === "office") { state.office++; state.mult += 1; }
+  if (item === "energyMax") { state.energyMaxLvl++; }
+  if (item === "energyRegen") { state.energyRegenLvl++; }
   if (item === "jun") { state.jun++; state.income += 1; }
   if (item === "designer") { state.designer++; state.income += 5; }
   if (item === "marketer") { state.marketer++; state.income += 20; }
   if (item === "server") { state.server++; state.income += 80; }
 
-  saveState();
-  render();
+  saveState(); render();
   showToast(`✅ Куплено!`);
+}
+
+function buyCity(id) {
+  const place = CITY_PLACES.find(p => p.id === id);
+  if (!place) return;
+  if (!isCityUnlocked(place)) { showToast(`🔒 Откроется после IPO #${place.ipoReq}`); return; }
+  const price = getCityPrice(place);
+  if (state.balance < price) { showToast(`❌ Не хватает! Нужно ${fmt(price)} ₽`); return; }
+  if (!state.city) state.city = {};
+  state.balance -= price;
+  state.city[id] = getCityLvl(id) + 1;
+  saveState(); render();
+  showToast(`🏙 ${place.name} ур.${state.city[id]} куплен!`);
+}
+
+function buyCar(id) {
+  const car = CARS.find(c => c.id === id);
+  if (!car) return;
+  if (state.cars && state.cars[id]) { showToast("🚗 Эта машина уже в гараже!"); return; }
+  if (state.balance < car.price) { showToast(`❌ Не хватает! Нужно ${fmt(car.price)} ₽`); return; }
+  if (!state.cars) state.cars = {};
+  state.balance -= car.price;
+  state.cars[id] = true;
+  saveState(); render();
+  showToast(`🚗 Куплено: ${car.name}! Автопарк +2%`);
 }
 
 function pitchInvestor() {
   const need = (state.pitches + 1) * 10;
-  if (state.clicks < need) {
-    showToast(`Нужно ещё кликов: ${need - state.clicks}`);
-    return;
-  }
+  if (state.clicks < need) { showToast(`Нужно ещё кликов: ${need - state.clicks}`); return; }
   state.pitches++;
   const r = Math.floor(Math.random() * 4);
+  const totalInc = getNetIncomePerSec();
   let msg = "";
 
   if (r === 0) {
-    const bonus = (100 + state.clickPower * 10 + state.income * 20) * state.mult;
-    state.balance += bonus;
-    state.totalEarned += bonus;
+    const bonus = (100 + state.clickPower * 10 + totalInc * 20) * state.mult;
+    state.balance += bonus; state.totalEarned += bonus;
     msg = `💸 Ангел поверил! +${fmt(bonus)} ₽`;
   } else if (r === 1) {
     state.clickPower += 5;
     msg = "🚀 Ментор научил жать код быстрее! Клик +5 ₽";
   } else if (r === 2) {
     state.income += 10;
-    msg = "📈 Инвестор привёл клиентов! Доход +10 ₽/сек";
+    msg = "📈 Инвестор привёл клиентов! Доход команды +10 ₽/сек";
   } else {
     const bonus = 50 * state.mult;
-    state.balance += bonus;
-    state.totalEarned += bonus;
+    state.balance += bonus; state.totalEarned += bonus;
     msg = `🤷 Отказ, но дал ${fmt(bonus)} ₽ на кофе`;
   }
-
-  saveState();
-  render();
+  saveState(); render();
   showToast(msg);
 }
 
 function doIPO() {
-  if (state.totalEarned < 50000) {
-    showToast("❌ Нужно 50 000 ₽ всего заработка!");
-    return;
-  }
-  if (!confirm("Провести IPO? Баланс, команда, офисы и апгрейды сбросятся, но ты получишь +3 к множителю навсегда!")) return;
+  const need = getIpoNeed();
+  if (state.totalEarned < need) { showToast(`❌ Нужно ${fmt(need)} ₽ всего заработка!`); return; }
+  if (!confirm(`Провести IPO #${state.ipo + 1} за ${fmt(need)} ₽? Баланс, команда, город, офисы и апгрейды сбросятся, но откроется новый этап, новые места в городе, а множитель вырастет на +3! Автопарк и достижения сохранятся.`)) return;
 
   const keptMult = state.mult + 3;
   const keptIpo = state.ipo + 1;
   const keptAch = state.ach;
   const keptName = state.name;
+  const keptCars = state.cars || {};
+  const keptTaxPaid = state.taxPaid || 0;
 
   state = { ...DEFAULT_STATE };
   state.mult = keptMult;
   state.ipo = keptIpo;
   state.ach = keptAch;
   state.name = keptName;
+  state.cars = keptCars;
+  state.taxPaid = keptTaxPaid;
   state.lastSeen = Math.floor(Date.now() / 1000);
+  state.lastEnergyTime = Date.now();
+  state.lastTaxCheck = Date.now();
+  state.energy = BASE_MAX_ENERGY;
+  state.city = {};
 
-  saveState();
-  render();
-  showToast(`🎉 IPO! Постоянный множитель x${keptMult}`);
+  const newlyUnlocked = CITY_PLACES.filter(p => p.ipoReq === keptIpo).map(p => p.name);
+  saveState(); render();
+
+  if (newlyUnlocked.length > 0) showToast(`🎉 IPO #${keptIpo}! Открыто: ${newlyUnlocked.join(", ")}`);
+  else showToast(`🎉 IPO #${keptIpo}! Множитель x${keptMult}`);
 }
 
 const ACHIEVEMENTS = [
   { id: "click10", title: "10 кликов", reward: 100, cond: () => state.clicks >= 10 },
   { id: "team1", title: "Нанять первого сотрудника", reward: 200, cond: () => (state.jun + state.designer + state.marketer + state.server) >= 1 },
   { id: "earn1000", title: "Заработать 1 000 ₽ всего", reward: 500, cond: () => state.totalEarned >= 1000 },
-  { id: "inc10", title: "Доход 10 ₽/сек", reward: 1000, cond: () => state.income >= 10 },
-  { id: "earn10000", title: "Заработать 10 000 ₽ всего", reward: 5000, cond: () => state.totalEarned >= 10000 }
+  { id: "inc10", title: "Доход 10 ₽/сек", reward: 1000, cond: () => getNetIncomePerSec() >= 10 },
+  { id: "earn10000", title: "Заработать 10 000 ₽ всего", reward: 5000, cond: () => state.totalEarned >= 10000 },
+  { id: "ipo1", title: "Провести первое IPO", reward: 5000, cond: () => state.ipo >= 1 },
+  { id: "car1", title: "Купить первую Ладу", reward: 2000, cond: () => getBoughtCarsCount() >= 1 }
 ];
 
 function claimAch(id) {
@@ -458,8 +823,7 @@ function claimAch(id) {
   if (!ach.cond()) { showToast("Условие ещё не выполнено"); return; }
   state.ach[id] = true;
   state.balance += ach.reward;
-  saveState();
-  render();
+  saveState(); render();
   showToast(`🎁 Награда +${fmt(ach.reward)} ₽`);
 }
 
@@ -479,34 +843,141 @@ function renderAch() {
   });
 }
 
-function render() {
-  document.getElementById("companyName").textContent = `🚀 ${state.name}`;
+function renderCity() {
+  const container = document.getElementById("cityList");
+  container.innerHTML = "";
+  CITY_PLACES.forEach(place => {
+    const unlocked = isCityUnlocked(place);
+    const lvl = getCityLvl(place.id);
+    const price = getCityPrice(place);
+    const curInc = place.baseIncome * lvl;
+
+    const card = document.createElement("div");
+    if (!unlocked) {
+      card.className = "card locked";
+      card.innerHTML = `
+        ${photoBlock(place.img, place.icon)}
+        <div class="lock-badge">🔒 Этап ${place.ipoReq + 1} • после IPO #${place.ipoReq}</div>
+        <h3>${place.name}</h3>
+        <p>${place.desc}</p>
+        <div class="lvl" style="margin-bottom:4px;">Откроется после проведения IPO #${place.ipoReq}</div>
+      `;
+    } else {
+      card.className = "card";
+      card.innerHTML = `
+        ${photoBlock(place.img, place.icon)}
+        <h3>${place.name}</h3>
+        <p>${place.desc}</p>
+        <div class="lvl">Уровень: <b>${lvl}</b> ${lvl > 0 ? `• Доход: <b>+${fmt(curInc)} ₽/с</b>` : ""}</div>
+        <div class="lvl" style="margin-bottom:8px;">За уровень: +${fmt(place.baseIncome)} ₽/с</div>
+        <button class="buy-btn" id="btnCity_${place.id}" onclick="buyCity('${place.id}')">
+          ${lvl === 0 ? "Купить" : "Улучшить"} (${fmt(price)} ₽)
+        </button>
+      `;
+    }
+    container.appendChild(card);
+  });
+}
+
+function renderCars() {
+  const container = document.getElementById("carList");
+  container.innerHTML = "";
+  const boughtCount = getBoughtCarsCount();
+  document.getElementById("carsCountText").textContent = boughtCount;
+  document.getElementById("carsTotalText").textContent = CARS.length;
+  document.getElementById("carsBonusText").textContent = `+${boughtCount * 2}%`;
+
+  CARS.forEach(car => {
+    const owned = !!(state.cars && state.cars[car.id]);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      ${photoBlock(car.img, "🚗")}
+      ${owned ? `<div class="owned-badge">✅ В гараже</div>` : ""}
+      <h3>${car.name}</h3>
+      <p>${car.year} г. • ${car.desc}</p>
+      <div class="lvl" style="margin-bottom:8px;">Бонус: <b>+2% к клику и доходу</b></div>
+      ${!owned ? `<button class="buy-btn" id="btnCar_${car.id}" onclick="buyCar('${car.id}')">Купить (${fmt(car.price)} ₽)</button>` : ""}
+    `;
+    container.appendChild(card);
+  });
+}
+
+function renderEnergy() {
+  regenEnergy();
+  const maxE = getMaxEnergy();
+  const regenMs = getRegenMs();
+  const pct = Math.max(0, Math.min(100, (state.energy / maxE) * 100));
+  document.getElementById("energyText").textContent = `${state.energy} / ${maxE}`;
+  document.getElementById("energyBar").style.width = `${pct}%`;
+
+  const btn = document.getElementById("clickBtn");
+  const timerEl = document.getElementById("energyTimer");
+  if (state.energy >= maxE) {
+    timerEl.textContent = "Полная";
+    btn.classList.remove("disabled");
+  } else {
+    const now = Date.now();
+    const nextIn = Math.max(0, regenMs - (now - state.lastEnergyTime));
+    const sec = (nextIn / 1000).toFixed(1);
+    timerEl.textContent = `+1 через ${sec}с (${(regenMs/1000).toFixed(2)}с/клик)`;
+    if (state.energy < 1) btn.classList.add("disabled");
+    else btn.classList.remove("disabled");
+  }
+}
+
+function renderStage() {
+  const unlocked = getUnlockedCityCount();
+  const total = CITY_PLACES.length;
+  const pct = (unlocked / total) * 100;
+  document.getElementById("stageText").textContent = `${state.ipo + 1} (IPO x${state.ipo})`;
+  document.getElementById("stageUnlocked").textContent = `Город: ${unlocked} / ${total}`;
+  document.getElementById("stageNext").textContent = getNextUnlockInfo();
+  document.getElementById("stageBar").style.width = `${pct}%`;
+}
+
+function renderTop() {
+  const boughtCars = getBoughtCarsCount();
+  const taxRate = getTaxRate();
   document.getElementById("balance").textContent = `${fmt(state.balance)} ₽`;
-  document.getElementById("clickPower").textContent = `+${fmt(state.clickPower)} ₽`;
-  document.getElementById("income").textContent = `+${fmt(state.income)} ₽/с`;
+  document.getElementById("clickPower").textContent = `+${fmt(getNetClickPower())} ₽`;
+  document.getElementById("income").textContent = `+${fmt(getNetIncomePerSec())} ₽/с`;
   document.getElementById("mult").textContent = `x${state.mult}`;
+  document.getElementById("carBonusText").textContent = `+${boughtCars * 2}%`;
+  document.getElementById("taxRateTop").textContent = `${taxRate}%`;
   document.getElementById("clicks").textContent = fmt(state.clicks);
   document.getElementById("totalEarned").textContent = `${fmt(state.totalEarned)} ₽`;
   document.getElementById("pitches").textContent = fmt(state.pitches);
   document.getElementById("ipoLvl").textContent = fmt(state.ipo);
+  document.getElementById("taxPaidStat").textContent = `${fmt(state.taxPaid || 0)} ₽`;
+}
 
-  // Магазин и команда
+function renderButtons() {
   document.getElementById("laptopLvl").textContent = state.laptop;
   document.getElementById("coffeeLvl").textContent = state.coffee;
   document.getElementById("monitorLvl").textContent = state.monitor;
   document.getElementById("officeLvl").textContent = state.office;
+  document.getElementById("energyMaxLvl").textContent = state.energyMaxLvl;
+  document.getElementById("energyRegenLvl").textContent = state.energyRegenLvl;
 
   document.getElementById("btnLaptop").textContent = `Купить (${fmt(PRICES.laptop())} ₽)`;
   document.getElementById("btnLaptop").disabled = state.balance < PRICES.laptop();
-
   document.getElementById("btnCoffee").textContent = `Купить (${fmt(PRICES.coffee())} ₽)`;
   document.getElementById("btnCoffee").disabled = state.balance < PRICES.coffee();
-
   document.getElementById("btnMonitor").textContent = `Купить (${fmt(PRICES.monitor())} ₽)`;
   document.getElementById("btnMonitor").disabled = state.balance < PRICES.monitor();
-
   document.getElementById("btnOffice").textContent = `Купить (${fmt(PRICES.office())} ₽)`;
   document.getElementById("btnOffice").disabled = state.balance < PRICES.office();
+  document.getElementById("btnEnergyMax").textContent = `Купить (${fmt(PRICES.energyMax())} ₽)`;
+  document.getElementById("btnEnergyMax").disabled = state.balance < PRICES.energyMax();
+
+  if (state.energyRegenLvl >= MAX_REGEN_LEVEL) {
+    document.getElementById("btnEnergyRegen").textContent = "Максимум (0.5 сек)";
+    document.getElementById("btnEnergyRegen").disabled = true;
+  } else {
+    document.getElementById("btnEnergyRegen").textContent = `Купить (${fmt(PRICES.energyRegen())} ₽)`;
+    document.getElementById("btnEnergyRegen").disabled = state.balance < PRICES.energyRegen();
+  }
 
   document.getElementById("junLvl").textContent = state.jun;
   document.getElementById("designerLvl").textContent = state.designer;
@@ -515,27 +986,49 @@ function render() {
 
   document.getElementById("btnJun").textContent = `Нанять (${fmt(PRICES.jun())} ₽)`;
   document.getElementById("btnJun").disabled = state.balance < PRICES.jun();
-
   document.getElementById("btnDesigner").textContent = `Нанять (${fmt(PRICES.designer())} ₽)`;
   document.getElementById("btnDesigner").disabled = state.balance < PRICES.designer();
-
   document.getElementById("btnMarketer").textContent = `Нанять (${fmt(PRICES.marketer())} ₽)`;
   document.getElementById("btnMarketer").disabled = state.balance < PRICES.marketer();
-
   document.getElementById("btnServer").textContent = `Купить (${fmt(PRICES.server())} ₽)`;
   document.getElementById("btnServer").disabled = state.balance < PRICES.server();
 
-  // Бизнес
+  CITY_PLACES.forEach(place => {
+    const btn = document.getElementById(`btnCity_${place.id}`);
+    if (btn) btn.disabled = state.balance < getCityPrice(place);
+  });
+  CARS.forEach(car => {
+    const btn = document.getElementById(`btnCar_${car.id}`);
+    if (btn) btn.disabled = state.balance < car.price;
+  });
+
   const needClicks = (state.pitches + 1) * 10;
   document.getElementById("pitchInfo").textContent = state.clicks >= needClicks
     ? "✅ Инвестор готов слушать!"
     : `Нужно кликов: ${fmt(needClicks)} (сейчас ${fmt(state.clicks)})`;
 
-  document.getElementById("ipoInfo").textContent = state.totalEarned >= 50000
-    ? "✅ Готов к IPO! (+3 к множителю навсегда)"
-    : `Нужно заработать всего: 50 000 ₽ (сейчас ${fmt(state.totalEarned)} ₽)`;
-  document.getElementById("btnIpo").disabled = state.totalEarned < 50000;
+  const ipoNeed = getIpoNeed();
+  document.getElementById("ipoInfo").textContent = state.totalEarned >= ipoNeed
+    ? `✅ Готов к IPO #${state.ipo + 1}! Откроется новый этап компании`
+    : `Нужно заработать всего: ${fmt(ipoNeed)} ₽ (сейчас ${fmt(state.totalEarned)} ₽)`;
+  document.getElementById("btnIpo").disabled = state.totalEarned < ipoNeed;
 
+  const taxRate = getTaxRate();
+  document.getElementById("taxInfo").textContent = `Ставка налога: ${taxRate}% • Авансовый платёж: ${TAX_ADV_PERCENT}% с баланса раз в 60 сек`;
+  document.getElementById("taxPaidBiz").textContent = `${fmt(state.taxPaid || 0)} ₽`;
+  const now = Date.now();
+  const nextTaxIn = Math.max(0, TAX_ADV_INTERVAL_MS - (now - (state.lastTaxCheck || now)));
+  document.getElementById("taxTimerInfo").textContent = `До авансового платежа: ${Math.ceil(nextTaxIn / 1000)} сек`;
+}
+
+function render() {
+  document.getElementById("companyName").textContent = `🚀 ${state.name}`;
+  renderTop();
+  renderStage();
+  renderEnergy();
+  renderButtons();
+  renderCity();
+  renderCars();
   renderAch();
 }
 
@@ -546,11 +1039,38 @@ function switchTab(name, btn) {
   btn.classList.add("active");
 }
 
-// Загрузка
 loadState();
 render();
 
-// Обновление при возврате в приложение
+setInterval(() => {
+  const gross = getGrossIncomePerSec();
+  if (gross > 0) {
+    const taxRate = getTaxRate();
+    const tax = gross * (taxRate / 100);
+    const gain = gross - tax;
+    state.balance += gain;
+    state.totalEarned += gain;
+    state.taxPaid = (state.taxPaid || 0) + tax;
+    state.lastSeen = Math.floor(Date.now() / 1000);
+    renderTop();
+    renderButtons();
+  }
+  checkAdvanceTax();
+  regenEnergy();
+  renderEnergy();
+}, 1000);
+
+setInterval(() => { renderEnergy(); }, 100);
+
+setInterval(() => {
+  const now = Date.now();
+  const nextTaxIn = Math.max(0, TAX_ADV_INTERVAL_MS - (now - (state.lastTaxCheck || now)));
+  const el = document.getElementById("taxTimerInfo");
+  if (el) el.textContent = `До авансового платежа: ${Math.ceil(nextTaxIn / 1000)} сек`;
+}, 500);
+
+setInterval(() => { saveState(); }, 3000);
+
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     applyOfflineIncome();

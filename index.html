@@ -196,7 +196,7 @@
   .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .photo-wrap .emoji-big { font-size: 52px; }
 
-  /* ========== КАЗИНО ========== */
+  /* КАЗИНО */
   .casino-overlay {
     position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88);
     z-index: 500; display: none; align-items: center; justify-content: center;
@@ -343,6 +343,39 @@
   }
   .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
   .spin-btn:active:not(:disabled) { transform: scale(0.97); }
+
+  .casino-bonus-banner {
+    display: none;
+    background: linear-gradient(135deg, #f59e0b, #dc2626);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+    margin-bottom: 8px;
+    animation: bonusGlow 1s ease-in-out infinite;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .casino-bonus-banner.active { display: block; }
+  .casino-bonus-banner span { color: #fef08a; font-size: 15px; }
+  @keyframes bonusGlow {
+    0%, 100% { box-shadow: 0 0 0 rgba(245,158,11,0.4); }
+    50% { box-shadow: 0 0 22px rgba(245,158,11,0.95); }
+  }
+  .bonus-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f59e0b, #dc2626);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(220,38,38,0.4);
+  }
+  .bonus-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 
   .coin-burst {
     position: fixed;
@@ -593,6 +626,10 @@
 
     <div class="reels-grid" id="reelsGrid"></div>
 
+    <div class="casino-bonus-banner" id="casinoBonusBanner">
+      🎁 <b>БОНУС <span id="casinoBonusMult">x2</span></b> • Фриспинов осталось: <span id="casinoBonusSpins">0</span>
+    </div>
+
     <div class="casino-result" id="casinoResult">Выбери ставку и жми «Крутить»</div>
 
     <div class="bet-row" id="betRow">
@@ -603,6 +640,7 @@
     </div>
 
     <button class="spin-btn" id="spinBtn" onclick="spinSlot()">КРУТИТЬ (100 ₽)</button>
+    <button class="bonus-btn" id="buyBonusBtn" onclick="buyBonus()">🎁 Купить бонус (5 000 ₽)</button>
   </div>
 </div>
 
@@ -741,6 +779,8 @@ const DEFAULT_STATE = {
 let state = { ...DEFAULT_STATE };
 let casinoBet = 100;
 let casinoSpinning = false;
+let casinoFreeSpins = 0;
+let casinoBonusMult = 1;
 
 function getMaxEnergy() { return BASE_MAX_ENERGY + state.energyMaxLvl * 10; }
 function getRegenMs() { return Math.max(MIN_REGEN_MS, BASE_REGEN_MS - state.energyRegenLvl * 250); }
@@ -1123,6 +1163,9 @@ function hardReset() {
   state.lastEnergyTime = Date.now();
   state.energy = BASE_MAX_ENERGY;
 
+  casinoFreeSpins = 0;
+  casinoBonusMult = 1;
+
   try { localStorage.removeItem("startup_sim_state"); } catch (e) {}
   if (tg && tg.CloudStorage) {
     try { tg.CloudStorage.removeItem("startup_sim_state"); } catch (e) {}
@@ -1204,6 +1247,7 @@ function openCasino() {
   const overlay = document.getElementById("casinoOverlay");
   overlay.classList.add("open");
   renderReels();
+  renderBonusState();
   updateSpinBtn();
 }
 
@@ -1223,8 +1267,41 @@ function selectBet(bet, btn) {
 function updateSpinBtn() {
   const btn = document.getElementById("spinBtn");
   if (!btn) return;
-  btn.textContent = casinoSpinning ? "КРУТИМ..." : `КРУТИТЬ (${fmt(casinoBet)} ₽)`;
-  btn.disabled = casinoSpinning;
+
+  if (casinoSpinning) {
+    btn.textContent = "КРУТИМ...";
+    btn.disabled = true;
+  } else if (casinoFreeSpins > 0) {
+    btn.textContent = `🎁 ФРИСПИН (${casinoFreeSpins} осталось)`;
+    btn.disabled = false;
+    btn.style.background = "linear-gradient(135deg, #f59e0b, #dc2626)";
+  } else {
+    btn.textContent = `КРУТИТЬ (${fmt(casinoBet)} ₽)`;
+    btn.disabled = state.balance < casinoBet;
+    btn.style.background = "linear-gradient(135deg, #dc2626, #f97316 50%, #f59e0b)";
+  }
+
+  const bonusBtn = document.getElementById("buyBonusBtn");
+  if (bonusBtn) {
+    const cost = casinoBet * 50;
+    bonusBtn.disabled = casinoSpinning || casinoFreeSpins > 0 || state.balance < cost;
+    bonusBtn.textContent = `🎁 Купить бонус (${fmt(cost)} ₽)`;
+  }
+}
+
+function renderBonusState() {
+  const banner = document.getElementById("casinoBonusBanner");
+  const spinsEl = document.getElementById("casinoBonusSpins");
+  const multEl = document.getElementById("casinoBonusMult");
+  if (!banner) return;
+
+  if (casinoFreeSpins > 0) {
+    banner.classList.add("active");
+    spinsEl.textContent = casinoFreeSpins;
+    multEl.textContent = "x" + casinoBonusMult;
+  } else {
+    banner.classList.remove("active");
+  }
 }
 
 function renderReels(highlightCells = []) {
@@ -1280,27 +1357,36 @@ function evaluateCasinoSpin(bet) {
     totalWin += bet * (scatterCount === 3 ? 5 : scatterCount === 4 ? 15 : 50);
   }
 
-  return { totalWin, highlight };
+  return { totalWin, highlight, scatterCount };
 }
 
 async function spinSlot() {
   if (casinoSpinning) return;
-  if (state.balance < casinoBet) {
+
+  const isFree = casinoFreeSpins > 0;
+  if (!isFree && state.balance < casinoBet) {
     showToast("❌ Не хватает денег на ставку!");
     return;
   }
 
   casinoSpinning = true;
   updateSpinBtn();
-  state.balance -= casinoBet;
-  saveState();
-  renderTop();
+
+  if (!isFree) {
+    state.balance -= casinoBet;
+    saveState();
+    renderTop();
+  } else {
+    casinoFreeSpins--;
+    renderBonusState();
+  }
 
   const resultEl = document.getElementById("casinoResult");
-  resultEl.textContent = "🎰 Барабаны крутятся...";
+  resultEl.textContent = isFree
+    ? `🎁 БОНУС: осталось ${casinoFreeSpins} спинов...`
+    : "🎰 Барабаны крутятся...";
   resultEl.style.color = "#fde68a";
 
-  // Заранее считаем финальный результат (честно)
   const finalGrid = [];
   for (let c = 0; c < 5; c++) {
     finalGrid[c] = [];
@@ -1321,7 +1407,6 @@ async function spinSlot() {
     spinIntervals.push(iv);
   }
 
-  // Останавливаем столбцы по очереди
   for (let c = 0; c < 5; c++) {
     await new Promise(res => setTimeout(res, 260));
     clearInterval(spinIntervals[c]);
@@ -1337,39 +1422,83 @@ async function spinSlot() {
   }
 
   await new Promise(res => setTimeout(res, 280));
-  finalizeSpin();
+  finalizeSpin(isFree);
 }
 
-function finalizeSpin() {
-  const { totalWin, highlight } = evaluateCasinoSpin(casinoBet);
+function finalizeSpin(isFree) {
+  const { totalWin, highlight, scatterCount } = evaluateCasinoSpin(casinoBet);
+
+  const mult = isFree ? casinoBonusMult : 1;
+  const finalWin = totalWin * mult;
+
   renderReels(highlight);
 
   const resultEl = document.getElementById("casinoResult");
   const modal = document.getElementById("casinoModal");
 
-  if (totalWin > 0) {
-    state.balance += totalWin;
-    state.totalEarned += totalWin;
-    const mult = totalWin / casinoBet;
-    resultEl.textContent = `🎉 ВЫИГРЫШ: +${fmt(totalWin)} ₽ (x${mult.toFixed(1)})`;
+  let triggeredBonus = false;
+  if (!isFree && scatterCount >= 3) {
+    casinoFreeSpins = 10;
+    casinoBonusMult = scatterCount === 5 ? 5 : scatterCount === 4 ? 3 : 2;
+    triggeredBonus = true;
+  }
+
+  if (finalWin > 0) {
+    state.balance += finalWin;
+    state.totalEarned += finalWin;
+    const winMult = finalWin / casinoBet;
+    resultEl.textContent = isFree
+      ? `🎁 БОНУС: +${fmt(finalWin)} ₽ (x${casinoBonusMult})`
+      : `🎉 ВЫИГРЫШ: +${fmt(finalWin)} ₽ (x${winMult.toFixed(1)})`;
     resultEl.style.color = "#fde047";
-    showToast(`🎰 Выигрыш: +${fmt(totalWin)} ₽`);
-
-    launchCoins(totalWin);
-
-    if (mult >= 10) {
+    showToast(isFree ? `🎁 Бонус: +${fmt(finalWin)} ₽` : `🎰 Выигрыш: +${fmt(finalWin)} ₽`);
+    launchCoins(finalWin);
+    if (winMult >= 10) {
       modal.classList.add("big-win");
       setTimeout(() => modal.classList.remove("big-win"), 900);
     }
+  } else if (triggeredBonus) {
+    resultEl.textContent = `🎁 БОНУС! 10 фриспинов с x${casinoBonusMult}`;
+    resultEl.style.color = "#fde047";
+    showToast(`🎁 Бонус! ${casinoFreeSpins} фриспинов, x${casinoBonusMult}`);
   } else {
-    resultEl.textContent = "😢 Пусто. Попробуй ещё раз!";
+    resultEl.textContent = isFree
+      ? `🎁 Пусто в бонусе (осталось ${casinoFreeSpins})`
+      : "😢 Пусто. Попробуй ещё раз!";
     resultEl.style.color = "#94a3b8";
   }
 
   casinoSpinning = false;
   saveState();
   renderTop();
+  renderBonusState();
   updateSpinBtn();
+}
+
+function buyBonus() {
+  if (casinoSpinning || casinoFreeSpins > 0) return;
+  const cost = casinoBet * 50;
+  if (state.balance < cost) {
+    showToast(`❌ Нужно ${fmt(cost)} ₽ для покупки бонуса`);
+    return;
+  }
+  if (!confirm(`Купить бонус за ${fmt(cost)} ₽ (x50 ставки)? Получишь 10 фриспинов с множителем x2–x5!`)) return;
+
+  state.balance -= cost;
+  saveState();
+  renderTop();
+
+  const roll = Math.random();
+  casinoBonusMult = roll < 0.6 ? 2 : roll < 0.9 ? 3 : 5;
+  casinoFreeSpins = 10;
+
+  renderBonusState();
+  updateSpinBtn();
+
+  const resultEl = document.getElementById("casinoResult");
+  resultEl.textContent = `🎁 Бонус куплен! 10 фриспинов, множитель x${casinoBonusMult}`;
+  resultEl.style.color = "#fde047";
+  showToast(`🎁 Бонус куплен: 10 спинов, x${casinoBonusMult}`);
 }
 
 function launchCoins(amount) {

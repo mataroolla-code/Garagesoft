@@ -26,7 +26,7 @@
     background: var(--bg); color: var(--text);
     user-select: none;
   }
-  .app { padding: 12px 12px 88px; max-width: 500px; margin: 0 auto; }
+  .app { padding: 12px 12px 84px; max-width: 500px; margin: 0 auto; }
   .header {
     background: linear-gradient(135deg, #1e293b, #0f172a);
     border: 1px solid #334155; border-radius: 16px; padding: 14px; margin-bottom: 12px;
@@ -93,18 +93,64 @@
     background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.4);
     border-radius: 12px; padding: 10px; margin: 8px 0; font-size: 13px; text-align: center;
   }
+
+  .ad-banner {
+    position: relative;
+    margin-top: 12px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #2563eb;
+    background: linear-gradient(135deg, #f8fafc 0%, #dbeafe 45%, #ffffff 55%, #fee2e2 100%);
+    color: #0f172a;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  }
+  .ad-inner { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; gap: 8px; }
+  .ad-left { flex: 1.2; min-width: 0; }
+  .ad-sum { font-size: 21px; font-weight: 900; color: #dc2626; line-height: 1; letter-spacing: -0.5px; }
+  .ad-guarantee { font-size: 12px; font-weight: 900; color: #1d4ed8; text-transform: uppercase; line-height: 1.1; margin-top: 2px; }
+  .ad-sub { font-size: 9px; color: #1e3a8a; line-height: 1.2; margin-top: 2px; font-weight: 600; }
+  .ad-cta { margin-top: 6px; background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 10px; font-weight: 800; line-height: 1.2; padding: 4px 6px; border-radius: 6px; text-transform: uppercase; }
+  .ad-cta span { color: #f59e0b; }
+  .ad-cta-sub { font-size: 7.5px; color: #fef2f2; font-weight: 700; margin-top: 2px; }
+  .ad-right { flex: 0.8; text-align: center; background: rgba(255,255,255,0.75); border: 1px solid rgba(220,38,38,0.25); border-radius: 10px; padding: 6px 4px; }
+  .ad-phone { font-size: 22px; font-weight: 900; color: #991b1b; line-height: 1; }
+  .ad-site { font-size: 7px; font-weight: 800; color: #991b1b; text-transform: uppercase; margin-top: 3px; word-break: break-all; }
+  .ad-label { position: absolute; top: 4px; left: 8px; font-size: 7px; font-weight: 800; text-transform: uppercase; color: #64748b; background: rgba(255,255,255,0.8); padding: 1px 4px; border-radius: 3px; }
+  .ad-close { position: absolute; top: 4px; right: 4px; background: rgba(15,23,42,0.75); border: none; color: #fff; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; }
+
   .tabs {
     position: fixed; bottom: 0; left: 0; right: 0;
     background: #111827; border-top: 1px solid #334155;
-    display: flex; justify-content: space-around; padding: 5px 0 8px; z-index: 100;
+    display: flex; justify-content: space-around; padding: 6px 4px 10px; z-index: 100;
   }
   .tab-btn {
+    flex: 1;
     background: none; border: none; color: var(--muted);
-    font-size: 9px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-    cursor: pointer; padding: 3px 4px; border-radius: 10px;
+    font-size: 10.5px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; padding: 5px 2px; border-radius: 10px;
+    transition: background 0.15s, color 0.15s;
   }
   .tab-btn.active { color: var(--accent); background: rgba(59,130,246,0.12); }
-  .tab-btn span.icon { font-size: 18px; }
+  .tab-btn span.icon { font-size: 19px; line-height: 1; }
+
+  .subtabs {
+    display: flex; gap: 6px; margin-bottom: 10px;
+  }
+  .subtab-btn {
+    flex: 1;
+    background: var(--card); border: 1px solid #334155; color: var(--muted);
+    padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    cursor: pointer; text-align: center;
+  }
+  .subtab-btn.active {
+    background: rgba(59,130,246,0.2);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .sub-section { display: none; }
+  .sub-section.active { display: block; }
+
   .section { display: none; }
   .section.active { display: block; }
   .card {
@@ -136,7 +182,6 @@
     padding: 2px 8px; font-size: 11px; font-weight: 700; margin-bottom: 6px;
   }
 
-  /* Реальные фото в карточках */
   .photo-wrap {
     position: relative;
     width: 100%;
@@ -173,12 +218,13 @@
       <div>👆 Клик: <b id="clickPower">+1 ₽</b></div>
       <div>📈 Доход: <b id="income">+0 ₽/с</b></div>
       <div>⚡ Множитель: <b id="mult">x1</b></div>
-      <div>🚗 Автопарк: <b id="carBonusText">+0%</b></div>
+      <div>🚗 Машин: <b id="carsCountTop">0 / 21</b></div>
       <div>🏛 Налог: <b id="taxRateTop">13%</b></div>
-      <div>🖱 Кликов: <b id="clicks">0</b></div>
+      <div>🛍 Себе: <b id="personalCountTop">0 / 11</b></div>
     </div>
   </div>
 
+  <!-- ИГРА -->
   <div id="tab-game" class="section active">
     <div class="energy-box">
       <div class="energy-top">
@@ -209,12 +255,36 @@
     <div class="card">
       <h3>📊 Статистика</h3>
       <p>Всего заработано: <b id="totalEarned">0 ₽</b></p>
-      <p>Питчей у инвестора: <b id="pitches">0</b></p>
       <p>IPO проведено: <b id="ipoLvl">0</b></p>
       <p>Уплачено налогов: <b id="taxPaidStat">0 ₽</b></p>
+      <p>Кликов сделано: <b id="clicks">0</b></p>
+      <p>Очки тюнинга: <b id="tuningPoints">0</b></p>
+    </div>
+
+    <div class="ad-banner" id="adBanner">
+      <button class="ad-close" onclick="closeAd()" aria-label="Закрыть">✕</button>
+      <div class="ad-label">Реклама</div>
+      <a href="https://службапоконтракту.рф" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
+        <div class="ad-inner">
+          <div class="ad-left">
+            <div class="ad-sum">3 320 000 ₽</div>
+            <div class="ad-guarantee">Гарантировано</div>
+            <div class="ad-sub">за первый год по контракту в зоне СВО</div>
+            <div class="ad-cta">
+              Стань героем —<br>присоединяйся к <span>своим</span>
+              <div class="ad-cta-sub">Служба по контракту в ВС РФ</div>
+            </div>
+          </div>
+          <div class="ad-right">
+            <div class="ad-phone">📞 117</div>
+            <div class="ad-site">службапоконтракту.рф</div>
+          </div>
+        </div>
+      </a>
     </div>
   </div>
 
+  <!-- МАГАЗИН -->
   <div id="tab-shop" class="section">
     <div class="card">
       <h3>💻 Ноутбук</h3>
@@ -236,7 +306,7 @@
     </div>
     <div class="card">
       <h3>🏢 Офис (Множитель)</h3>
-      <p>+1 к множителю клика и дохода</p>
+      <p>+1 к множителю клика и дохода • Аренда: 100 ₽/мин за офис</p>
       <div class="lvl">Офисов: <b id="officeLvl">0</b></div>
       <button class="buy-btn orange" id="btnOffice" onclick="buy('office')">Купить</button>
     </div>
@@ -254,52 +324,67 @@
     </div>
   </div>
 
+  <!-- КОМАНДА -->
   <div id="tab-team" class="section">
     <div class="card">
       <h3>🧑‍💻 Джун-разработчик</h3>
-      <p>+1 ₽/сек пассивного дохода</p>
+      <p>+1 ₽/сек пассивного дохода • Зарплата: 5 ₽/мин</p>
       <div class="lvl">Нанято: <b id="junLvl">0</b></div>
       <button class="buy-btn" id="btnJun" onclick="buy('jun')">Нанять</button>
     </div>
     <div class="card">
       <h3>🎨 Дизайнер</h3>
-      <p>+5 ₽/сек пассивного дохода</p>
+      <p>+5 ₽/сек пассивного дохода • Зарплата: 25 ₽/мин</p>
       <div class="lvl">Нанято: <b id="designerLvl">0</b></div>
       <button class="buy-btn" id="btnDesigner" onclick="buy('designer')">Нанять</button>
     </div>
     <div class="card">
       <h3>📈 Маркетолог</h3>
-      <p>+20 ₽/сек пассивного дохода</p>
+      <p>+20 ₽/сек пассивного дохода • Зарплата: 100 ₽/мин</p>
       <div class="lvl">Нанято: <b id="marketerLvl">0</b></div>
       <button class="buy-btn" id="btnMarketer" onclick="buy('marketer')">Нанять</button>
     </div>
     <div class="card">
       <h3>🖥 Сервер</h3>
-      <p>+80 ₽/сек пассивного дохода</p>
+      <p>+80 ₽/сек пассивного дохода • Расходы: 400 ₽/мин</p>
       <div class="lvl">Куплено: <b id="serverLvl">0</b></div>
       <button class="buy-btn" id="btnServer" onclick="buy('server')">Купить</button>
     </div>
   </div>
 
-  <div id="tab-city" class="section">
-    <div id="cityList"></div>
-  </div>
-
-  <div id="tab-car" class="section">
-    <div class="card" style="border-color:#3b82f6;">
-      <h3>🚗 Российский автопарк LADA / ВАЗ</h3>
-      <p>Каждая купленная машина даёт <b>+2% к клику и доходу</b> навсегда. Коллекция: от ВАЗ-2101 до LADA Iskra.</p>
-      <div class="lvl">Куплено машин: <b id="carsCountText">0</b> / <span id="carsTotalText">0</span> • Бонус: <b id="carsBonusText">+0%</b></div>
+  <!-- АКТИВЫ -->
+  <div id="tab-assets" class="section">
+    <div class="subtabs">
+      <button class="subtab-btn active" id="subbtn-city" onclick="switchSubTab('city', this)">🏙 Город</button>
+      <button class="subtab-btn" id="subbtn-car" onclick="switchSubTab('car', this)">🚗 Авто</button>
+      <button class="subtab-btn" id="subbtn-personal" onclick="switchSubTab('personal', this)">🛍 Себе</button>
     </div>
-    <div id="carList"></div>
+
+    <div id="sub-city" class="sub-section active">
+      <div id="cityList"></div>
+    </div>
+
+    <div id="sub-car" class="sub-section">
+      <div class="card" style="border-color:#3b82f6;">
+        <h3>🚗 Российский автопарк LADA / ВАЗ</h3>
+        <p>Коллекция машин. <b>Не приносят доход</b>, зато их можно тюнинговать!</p>
+        <div class="lvl">Куплено машин: <b id="carsCountText">0</b> / <span id="carsTotalText">0</span></div>
+      </div>
+      <div id="carList"></div>
+    </div>
+
+    <div id="sub-personal" class="sub-section">
+      <div class="card" style="border-color:#22c55e;">
+        <h3>🛍 Покупки для себя</h3>
+        <p>Чисто для души и коллекции — <b>никаких бонусов</b> к клику или доходу. Сохраняется после IPO!</p>
+        <div class="lvl">Куплено вещей: <b id="personalCountText">0</b> / <span id="personalTotalText">0</span></div>
+      </div>
+      <div id="personalList"></div>
+    </div>
   </div>
 
+  <!-- БИЗНЕС -->
   <div id="tab-biz" class="section">
-    <div class="card">
-      <h3>🏦 Питч инвестору</h3>
-      <p id="pitchInfo">Нужно кликов: 10</p>
-      <button class="buy-btn orange" onclick="pitchInvestor()">🚀 Питчить</button>
-    </div>
     <div class="card">
       <h3>🚀 IPO (Престиж)</h3>
       <p id="ipoInfo">Нужно заработать всего: 10 000 000 ₽</p>
@@ -315,15 +400,19 @@
       <h3>🏆 Достижения</h3>
       <div id="achList"></div>
     </div>
+    <div class="card" style="border-color:#ef4444;">
+      <h3>🗑 Сброс всего прогресса</h3>
+      <p>Полностью обнулит игру: деньги, команду, город, машины, тюнинг, личные вещи, IPO и достижения. Начать с самого начала.</p>
+      <button class="buy-btn red" onclick="hardReset()">Сбросить всё навсегда</button>
+    </div>
   </div>
 </div>
 
 <div class="tabs">
   <button class="tab-btn active" onclick="switchTab('game', this)"><span class="icon">💻</span>Игра</button>
   <button class="tab-btn" onclick="switchTab('shop', this)"><span class="icon">🛒</span>Магазин</button>
+  <button class="tab-btn" onclick="switchTab('assets', this)"><span class="icon">🏙</span>Активы</button>
   <button class="tab-btn" onclick="switchTab('team', this)"><span class="icon">👥</span>Команда</button>
-  <button class="tab-btn" onclick="switchTab('city', this)"><span class="icon">🏙</span>Город</button>
-  <button class="tab-btn" onclick="switchTab('car', this)"><span class="icon">🚗</span>Авто</button>
   <button class="tab-btn" onclick="switchTab('biz', this)"><span class="icon">🏆</span>Бизнес</button>
 </div>
 
@@ -339,104 +428,54 @@ const MIN_REGEN_MS = 500;
 const MAX_REGEN_LEVEL = 12;
 const TAX_ADV_INTERVAL_MS = 60000;
 const TAX_ADV_PERCENT = 3;
+const EXPENSE_INTERVAL_MS = 60000;
 
-// Реальные фотографии мест города (Wikimedia Commons)
 const CITY_PLACES = [
-  {
-    id: "vkusno",
-    name: "Вкусно — и точка",
-    icon: "🍔",
-    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Vkusno_i_tochka_restaraunt_at_VDNKh_in_Moscow_1.jpg",
-    basePrice: 2000,
-    baseIncome: 20,
-    ipoReq: 0,
-    desc: "Картошечка фри и бургеры, мимо которых не пройти"
-  },
-  {
-    id: "rostics",
-    name: "Ростикс",
-    icon: "🍗",
-    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ростикс_на_улице_Вайнера_в_Екатеринбурге_2023-10-30.jpg",
-    basePrice: 5000,
-    baseIncome: 50,
-    ipoReq: 0,
-    desc: "Всегда свежие крылышки и очередь до вечера"
-  },
-  {
-    id: "planeta",
-    name: "ТРЦ Планета",
-    icon: "🏬",
-    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Planet_shopping_mall_interior_1.jpg",
-    basePrice: 15000,
-    baseIncome: 150,
-    ipoReq: 1,
-    desc: "Торговый центр, куда едут со всего города"
-  },
-  {
-    id: "predmost",
-    name: "Предмостная площадь",
-    icon: "🌉",
-    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Предмостная_площадь.jpg",
-    basePrice: 40000,
-    baseIncome: 400,
-    ipoReq: 1,
-    desc: "Место встречи и прогулок у Енисея"
-  },
-  {
-    id: "stolby",
-    name: "Красноярские Столбы",
-    icon: "🗿",
-    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Красноярские_Столбы._Красноярск,_Красноярский_край.jpg",
-    basePrice: 100000,
-    baseIncome: 1000,
-    ipoReq: 2,
-    desc: "Легендарные скалы и поток туристов круглый год"
-  },
-  {
-    id: "tatyshev",
-    name: "Остров Татышев",
-    icon: "🏝",
-    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ostrov_Tatyshev.jpg",
-    basePrice: 250000,
-    baseIncome: 2500,
-    ipoReq: 2,
-    desc: "Велосипеды, суслики и лучший парк города"
-  },
-  {
-    id: "bobrovy",
-    name: "Бобровый лог",
-    icon: "🦫",
-    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Bobrovy_Log_zip_line_01.jpg",
-    basePrice: 600000,
-    baseIncome: 6000,
-    ipoReq: 3,
-    desc: "Горнолыжный курорт и фанпарк на склоне"
-  }
+  { id: "vkusno", name: "Вкусно — и точка", icon: "🍔", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Vkusno_i_tochka_restaraunt_at_VDNKh_in_Moscow_1.jpg", basePrice: 2000, baseIncome: 20, ipoReq: 0, desc: "Картошечка фри и бургеры, мимо которых не пройти" },
+  { id: "rostics", name: "Ростикс", icon: "🍗", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ростикс_на_улице_Вайнера_в_Екатеринбурге_2023-10-30.jpg", basePrice: 5000, baseIncome: 50, ipoReq: 0, desc: "Всегда свежие крылышки и очередь до вечера" },
+  { id: "planeta", name: "ТРЦ Планета", icon: "🏬", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Planet_shopping_mall_interior_1.jpg", basePrice: 15000, baseIncome: 150, ipoReq: 1, desc: "Торговый центр, куда едут со всего города" },
+  { id: "predmost", name: "Предмостная площадь", icon: "🌉", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Предмостная_площадь.jpg", basePrice: 40000, baseIncome: 400, ipoReq: 1, desc: "Место встречи и прогулок у Енисея" },
+  { id: "stolby", name: "Красноярские Столбы", icon: "🗿", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Красноярские_Столбы._Красноярск,_Красноярский_край.jpg", basePrice: 100000, baseIncome: 1000, ipoReq: 2, desc: "Легендарные скалы и поток туристов круглый год" },
+  { id: "tatyshev", name: "Остров Татышев", icon: "🏝", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ostrov_Tatyshev.jpg", basePrice: 250000, baseIncome: 2500, ipoReq: 2, desc: "Велосипеды, суслики и лучший парк города" },
+  { id: "bobrovy", name: "Бобровый лог", icon: "🦫", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Bobrovy_Log_zip_line_01.jpg", basePrice: 600000, baseIncome: 6000, ipoReq: 3, desc: "Горнолыжный курорт и фанпарк на склоне" }
 ];
 
-// Реальные фотографии автомобилей LADA / ВАЗ (Wikimedia Commons)
 const CARS = [
-  { id: "vaz2101", name: "ВАЗ-2101 «Копейка»", year: 1970, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ваз_2101.JPG", price: 15000, desc: "Легенда советского автопрома" },
-  { id: "vaz2103", name: "ВАЗ-2103 «Тройка»", year: 1972, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow_car_meet_2025-07-12_VAZ-2103_05.jpg", price: 35000, desc: "Первый люкс для народа" },
-  { id: "vaz2106", name: "ВАЗ-2106 «Шестёрка»", year: 1976, img: "https://commons.wikimedia.org/wiki/Special:FilePath/VAZ-2106_in_Warsaw,_Poland.jpg", price: 80000, desc: "Классика гаражей и дач" },
-  { id: "vaz2105", name: "ВАЗ-2105 «Пятёрка»", year: 1980, img: "https://commons.wikimedia.org/wiki/Special:FilePath/1990_Lada_2105_1.2_L_-_50755147388.jpg", price: 160000, desc: "Экономичная и неприхотливая" },
-  { id: "vaz2107", name: "ВАЗ-2107 «Семёрка»", year: 1982, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_2107_aka_Lada_Riva_October_1995_1452cc.jpg", price: 320000, desc: "Почти Mercedes по меркам СССР" },
-  { id: "vaz2108", name: "ВАЗ-2108 «Восьмёрка»", year: 1984, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Samara.JPG", price: 600000, desc: "Передний привод и клиновидный кузов" },
-  { id: "vaz2109", name: "ВАЗ-2109 «Девятка»", year: 1987, img: "https://commons.wikimedia.org/wiki/Special:FilePath/VAZ-2109_at_OMMMA_2011.jpg", price: 1000000, desc: "Мечта пацанов 90-х" },
-  { id: "vaz21099", name: "ВАЗ-21099 «Девяносто девятая»", year: 1990, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Forma.JPG", price: 1800000, desc: "Седан, который знают все" },
-  { id: "vaz2110", name: "ВАЗ-2110", year: 1995, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_110-VAZ-2110_(4713570255).jpg", price: 3000000, desc: "Десятка с обтекаемым дизайном" },
-  { id: "vaz2112", name: "ВАЗ-2112", year: 1999, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Vaz_2112.jpg", price: 5000000, desc: "Хэтчбек новой волны" },
-  { id: "kalina", name: "LADA Kalina", year: 2004, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Kalina.JPG", price: 8000000, desc: "Первый современный семейный хэтч" },
-  { id: "priora", name: "LADA Priora", year: 2007, img: "https://commons.wikimedia.org/wiki/Special:FilePath/LADA_Priora_2170_front.jpg", price: 12000000, desc: "Народный бестселлер нулевых" },
-  { id: "granta", name: "LADA Granta", year: 2011, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2014_Lada_Granta_219170_white_rear.jpg", price: 18000000, desc: "Самый доступный седан страны" },
-  { id: "largus", name: "LADA Largus", year: 2012, img: "https://commons.wikimedia.org/wiki/Special:FilePath/LADA_Largus_2021_(front)_01.png", price: 26000000, desc: "Универсал на все случаи жизни" },
-  { id: "niva", name: "LADA 4x4 / Niva Legend", year: 1977, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Niva_3-door_2019.jpg", price: 38000000, desc: "Внедорожник, покоривший мир" },
-  { id: "vesta", name: "LADA Vesta", year: 2015, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2020_Lada_Vesta_red_front.jpg", price: 55000000, desc: "Новое лицо АвтоВАЗа" },
-  { id: "xray", name: "LADA XRAY", year: 2016, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2016_Lada_XRAY_orange_rear.jpg", price: 80000000, desc: "Городской кроссовер с X-дизайном" },
-  { id: "niva_travel", name: "LADA Niva Travel", year: 2021, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2021_Lada_Niva_Travel_front.jpg", price: 115000000, desc: "Обновлённая Нива для путешествий" },
-  { id: "vesta_ng", name: "LADA Vesta NG", year: 2023, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2023_Lada_Vesta_white_front.jpg", price: 170000000, desc: "Веста нового поколения" },
-  { id: "aura", name: "LADA Aura", year: 2024, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2024_Lada_Aura_black_front.jpg", price: 250000000, desc: "Представительский седан бизнес-класса" },
-  { id: "iskra", name: "LADA Iskra", year: 2025, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2025_Lada_Iskra_white_front.jpg", price: 380000000, desc: "Свежайшая новинка российского автопрома" }
+  { id: "vaz2101", name: "ВАЗ-2101 «Копейка»", year: 1970, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ваз_2101.JPG", price: 60000, desc: "Легенда советского автопрома" },
+  { id: "vaz2103", name: "ВАЗ-2103 «Тройка»", year: 1972, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow_car_meet_2025-07-12_VAZ-2103_05.jpg", price: 90000, desc: "Первый люкс для народа" },
+  { id: "vaz2106", name: "ВАЗ-2106 «Шестёрка»", year: 1976, img: "https://commons.wikimedia.org/wiki/Special:FilePath/VAZ-2106_in_Warsaw,_Poland.jpg", price: 120000, desc: "Классика гаражей и дач" },
+  { id: "vaz2105", name: "ВАЗ-2105 «Пятёрка»", year: 1980, img: "https://commons.wikimedia.org/wiki/Special:FilePath/1990_Lada_2105_1.2_L_-_50755147388.jpg", price: 100000, desc: "Экономичная и неприхотливая" },
+  { id: "vaz2107", name: "ВАЗ-2107 «Семёрка»", year: 1982, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_2107_aka_Lada_Riva_October_1995_1452cc.jpg", price: 150000, desc: "Почти Mercedes по меркам СССР" },
+  { id: "vaz2108", name: "ВАЗ-2108 «Восьмёрка»", year: 1984, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Samara.JPG", price: 180000, desc: "Передний привод и клиновидный кузов" },
+  { id: "vaz2109", name: "ВАЗ-2109 «Девятка»", year: 1987, img: "https://commons.wikimedia.org/wiki/Special:FilePath/VAZ-2109_at_OMMMA_2011.jpg", price: 200000, desc: "Мечта пацанов 90-х" },
+  { id: "vaz21099", name: "ВАЗ-21099 «Девяносто девятая»", year: 1990, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Forma.JPG", price: 230000, desc: "Седан, который знают все" },
+  { id: "vaz2110", name: "ВАЗ-2110", year: 1995, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_110-VAZ-2110_(4713570255).jpg", price: 300000, desc: "Десятка с обтекаемым дизайном" },
+  { id: "vaz2112", name: "ВАЗ-2112", year: 1999, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Vaz_2112.jpg", price: 350000, desc: "Хэтчбек новой волны" },
+  { id: "kalina", name: "LADA Kalina", year: 2004, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Kalina.JPG", price: 450000, desc: "Первый современный семейный хэтч" },
+  { id: "priora", name: "LADA Priora", year: 2007, img: "https://commons.wikimedia.org/wiki/Special:FilePath/LADA_Priora_2170_front.jpg", price: 600000, desc: "Народный бестселлер нулевых" },
+  { id: "granta", name: "LADA Granta", year: 2011, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2014_Lada_Granta_219170_white_rear.jpg", price: 800000, desc: "Самый доступный седан страны" },
+  { id: "largus", name: "LADA Largus", year: 2012, img: "https://commons.wikimedia.org/wiki/Special:FilePath/LADA_Largus_2021_(front)_01.png", price: 1200000, desc: "Универсал на все случаи жизни" },
+  { id: "niva", name: "LADA 4x4 / Niva Legend", year: 1977, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lada_Niva_3-door_2019.jpg", price: 900000, desc: "Внедорожник, покоривший мир" },
+  { id: "vesta", name: "LADA Vesta", year: 2015, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2020_Lada_Vesta_red_front.jpg", price: 1500000, desc: "Новое лицо АвтоВАЗа" },
+  { id: "xray", name: "LADA XRAY", year: 2016, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2016_Lada_XRAY_orange_rear.jpg", price: 1400000, desc: "Городской кроссовер с X-дизайном" },
+  { id: "niva_travel", name: "LADA Niva Travel", year: 2021, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2021_Lada_Niva_Travel_front.jpg", price: 1300000, desc: "Обновлённая Нива для путешествий" },
+  { id: "vesta_ng", name: "LADA Vesta NG", year: 2023, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2023_Lada_Vesta_white_front.jpg", price: 2000000, desc: "Веста нового поколения" },
+  { id: "aura", name: "LADA Aura", year: 2024, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2024_Lada_Aura_black_front.jpg", price: 3000000, desc: "Представительский седан бизнес-класса" },
+  { id: "iskra", name: "LADA Iskra", year: 2025, img: "https://commons.wikimedia.org/wiki/Special:FilePath/2025_Lada_Iskra_white_front.jpg", price: 1500000, desc: "Свежайшая новинка российского автопрома" }
+];
+
+const PERSONAL_ITEMS = [
+  { id: "phone", name: "Смартфон", icon: "📱", price: 5000, desc: "Ну просто новый телефон, зачем-то" },
+  { id: "headphones", name: "Наушники", icon: "🎧", price: 15000, desc: "Под любимый плейлист в метро" },
+  { id: "sneakers", name: "Кроссовки", icon: "👟", price: 40000, desc: "Модные, но по Красноярску в них только летом" },
+  { id: "watch", name: "Часы", icon: "⌚", price: 100000, desc: "Красивые, время не показывают" },
+  { id: "pc", name: "Игровой ПК", icon: "🖥", price: 300000, desc: "Для игр после рабочего дня" },
+  { id: "banya", name: "Баня / Джакузи", icon: "🧖", price: 800000, desc: "Отдых после IPO" },
+  { id: "flat", name: "Квартира-студия", icon: "🏢", price: 2500000, desc: "Своя крыша над головой" },
+  { id: "dacha", name: "Дача у Енисея", icon: "🏡", price: 6000000, desc: "Шашлыки и тишина" },
+  { id: "boat", name: "Катер на Енисее", icon: "🛥", price: 15000000, desc: "Выходные на воде" },
+  { id: "plane", name: "Личный самолёт", icon: "✈️", price: 50000000, desc: "Куда захочется — туда и полетел" },
+  { id: "mansion", name: "Особняк в Красноярске", icon: "🏰", price: 150000000, desc: "Мечта всей жизни" }
 ];
 
 const SIBERIA_EVENTS = [
@@ -464,6 +503,11 @@ function photoBlock(img, emoji) {
   return `<div class="photo-wrap"><span class="emoji-big">${emoji || '🖼'}</span></div>`;
 }
 
+function closeAd() {
+  const el = document.getElementById("adBanner");
+  if (el) el.style.display = "none";
+}
+
 const DEFAULT_STATE = {
   name: "GarageSoft",
   balance: 0,
@@ -484,11 +528,12 @@ const DEFAULT_STATE = {
   energyRegenLvl: 0,
   city: {},
   cars: {},
-  pitches: 0,
+  personal: {},
   ipo: 0,
   eventIndex: 0,
   taxPaid: 0,
   lastTaxCheck: Date.now(),
+  lastExpenseCheck: Date.now(),
   ach: {},
   energy: BASE_MAX_ENERGY,
   lastEnergyTime: Date.now(),
@@ -506,7 +551,31 @@ function getBoughtCarsCount() {
   CARS.forEach(car => { if (state.cars[car.id]) c++; });
   return c;
 }
-function getCarBonusMult() { return 1 + getBoughtCarsCount() * 0.02; }
+
+function getTuningPoints() {
+  let pts = 0;
+  if (!state.cars) return 0;
+  CARS.forEach(car => {
+    if (state.cars[car.id] && state.cars[car.id].tuning) {
+      pts += state.cars[car.id].tuning;
+    }
+  });
+  return pts;
+}
+
+function getTuningPrice(car) {
+  const owned = state.cars && state.cars[car.id];
+  const lvl = owned ? (owned.tuning || 0) : 0;
+  return Math.round(car.price * 0.1 * (lvl + 1));
+}
+
+function getBoughtPersonalCount() {
+  if (!state.personal) return 0;
+  let c = 0;
+  PERSONAL_ITEMS.forEach(item => { if (state.personal[item.id]) c++; });
+  return c;
+}
+
 function getTaxRate() { return Math.min(25, 13 + state.ipo * 2); }
 function getCityLvl(id) { return (state.city && state.city[id]) || 0; }
 function isCityUnlocked(place) { return state.ipo >= place.ipoReq; }
@@ -520,9 +589,13 @@ function getCityPrice(place) {
   const lvl = getCityLvl(place.id);
   return Math.round(place.basePrice * Math.pow(1.5, lvl));
 }
-function getGrossIncomePerSec() { return (state.income + getCityIncome()) * state.mult * getCarBonusMult(); }
+function getGrossIncomePerSec() { return (state.income + getCityIncome()) * state.mult; }
 function getNetIncomePerSec() { return getGrossIncomePerSec() * (1 - getTaxRate() / 100); }
-function getNetClickPower() { return state.clickPower * state.mult * getCarBonusMult() * (1 - getTaxRate() / 100); }
+function getNetClickPower() { return state.clickPower * state.mult * (1 - getTaxRate() / 100); }
+
+function getExpensesPerMin() {
+  return state.jun * 5 + state.designer * 25 + state.marketer * 100 + state.server * 400 + state.office * 100;
+}
 
 function getUnlockedCityCount() {
   let c = 0;
@@ -546,14 +619,24 @@ function loadState() {
         ...parsed,
         ach: parsed.ach || {},
         city: parsed.city || {},
-        cars: parsed.cars || {}
+        cars: parsed.cars || {},
+        personal: parsed.personal || {}
       };
+      if (state.cars) {
+        Object.keys(state.cars).forEach(id => {
+          if (state.cars[id] === true) state.cars[id] = { tuning: 0 };
+        });
+      }
       if (typeof state.energy !== "number") state.energy = getMaxEnergy();
       if (!state.lastEnergyTime) state.lastEnergyTime = Date.now();
       if (typeof state.taxPaid !== "number") state.taxPaid = 0;
+      if (!state.lastExpenseCheck) state.lastExpenseCheck = Date.now();
+      const maxE = getMaxEnergy();
+      if (state.energy > maxE) state.energy = maxE;
     }
   } catch (e) {}
   state.lastTaxCheck = Date.now();
+  state.lastExpenseCheck = Date.now();
   applyOfflineIncome();
   regenEnergy();
 }
@@ -612,6 +695,27 @@ function checkAdvanceTax() {
   }
 }
 
+function checkExpenses() {
+  const now = Date.now();
+  if (!state.lastExpenseCheck) state.lastExpenseCheck = now;
+  if (now - state.lastExpenseCheck >= EXPENSE_INTERVAL_MS) {
+    const periods = Math.min(3, Math.floor((now - state.lastExpenseCheck) / EXPENSE_INTERVAL_MS));
+    state.lastExpenseCheck = now;
+    const exp = getExpensesPerMin() * periods;
+    if (exp > 0) {
+      if (state.balance >= exp) {
+        state.balance -= exp;
+        showToast(`💸 Расходы: -${fmt(exp)} ₽ (зарплаты и аренда)`);
+      } else {
+        state.balance = 0;
+        state.jun = 0; state.designer = 0; state.marketer = 0; state.server = 0; state.office = 0;
+        showToast(`💸 Не хватило на расходы (${fmt(exp)} ₽)! Сотрудники уволены, офисы закрыты.`);
+      }
+      saveState();
+    }
+  }
+}
+
 function regenEnergy() {
   const now = Date.now();
   const maxE = getMaxEnergy();
@@ -652,7 +756,7 @@ function doClick() {
   if (state.energy >= maxE) state.lastEnergyTime = Date.now();
   state.energy -= 1;
 
-  const gross = state.clickPower * state.mult * getCarBonusMult();
+  const gross = state.clickPower * state.mult;
   const taxRate = getTaxRate();
   const tax = gross * (taxRate / 100);
   const gain = gross - tax;
@@ -743,48 +847,48 @@ function buyCar(id) {
   if (state.balance < car.price) { showToast(`❌ Не хватает! Нужно ${fmt(car.price)} ₽`); return; }
   if (!state.cars) state.cars = {};
   state.balance -= car.price;
-  state.cars[id] = true;
+  state.cars[id] = { tuning: 0 };
   saveState(); render();
-  showToast(`🚗 Куплено: ${car.name}! Автопарк +2%`);
+  showToast(`🚗 Куплено: ${car.name}!`);
 }
 
-function pitchInvestor() {
-  const need = (state.pitches + 1) * 10;
-  if (state.clicks < need) { showToast(`Нужно ещё кликов: ${need - state.clicks}`); return; }
-  state.pitches++;
-  const r = Math.floor(Math.random() * 4);
-  const totalInc = getNetIncomePerSec();
-  let msg = "";
-
-  if (r === 0) {
-    const bonus = (100 + state.clickPower * 10 + totalInc * 20) * state.mult;
-    state.balance += bonus; state.totalEarned += bonus;
-    msg = `💸 Ангел поверил! +${fmt(bonus)} ₽`;
-  } else if (r === 1) {
-    state.clickPower += 5;
-    msg = "🚀 Ментор научил жать код быстрее! Клик +5 ₽";
-  } else if (r === 2) {
-    state.income += 10;
-    msg = "📈 Инвестор привёл клиентов! Доход команды +10 ₽/сек";
-  } else {
-    const bonus = 50 * state.mult;
-    state.balance += bonus; state.totalEarned += bonus;
-    msg = `🤷 Отказ, но дал ${fmt(bonus)} ₽ на кофе`;
-  }
+function buyTuning(id) {
+  const car = CARS.find(c => c.id === id);
+  if (!car) return;
+  if (!state.cars || !state.cars[id]) { showToast("🚗 Сначала купи машину!"); return; }
+  const curLvl = state.cars[id].tuning || 0;
+  if (curLvl >= 3) { showToast("🔧 Тюнинг уже на максимуме!"); return; }
+  const price = getTuningPrice(car);
+  if (state.balance < price) { showToast(`❌ Не хватает! Нужно ${fmt(price)} ₽`); return; }
+  state.balance -= price;
+  state.cars[id].tuning = curLvl + 1;
   saveState(); render();
-  showToast(msg);
+  showToast(`🔧 ${car.name}: тюнинг ур.${state.cars[id].tuning}!`);
+}
+
+function buyPersonal(id) {
+  const item = PERSONAL_ITEMS.find(p => p.id === id);
+  if (!item) return;
+  if (state.personal && state.personal[id]) { showToast("🛍 Эта вещь уже куплена!"); return; }
+  if (state.balance < item.price) { showToast(`❌ Не хватает! Нужно ${fmt(item.price)} ₽`); return; }
+  if (!state.personal) state.personal = {};
+  state.balance -= item.price;
+  state.personal[id] = true;
+  saveState(); render();
+  showToast(`🛍 Куплено для себя: ${item.name}`);
 }
 
 function doIPO() {
   const need = getIpoNeed();
   if (state.totalEarned < need) { showToast(`❌ Нужно ${fmt(need)} ₽ всего заработка!`); return; }
-  if (!confirm(`Провести IPO #${state.ipo + 1} за ${fmt(need)} ₽? Баланс, команда, город, офисы и апгрейды сбросятся, но откроется новый этап, новые места в городе, а множитель вырастет на +3! Автопарк и достижения сохранятся.`)) return;
+  if (!confirm(`Провести IPO #${state.ipo + 1} за ${fmt(need)} ₽? Баланс, команда, город, офисы и апгрейды сбросятся, но откроется новый этап, новые места в городе, а множитель вырастет на +3! Машины, тюнинг, личные вещи и достижения сохранятся.`)) return;
 
   const keptMult = state.mult + 3;
   const keptIpo = state.ipo + 1;
   const keptAch = state.ach;
   const keptName = state.name;
   const keptCars = state.cars || {};
+  const keptPersonal = state.personal || {};
   const keptTaxPaid = state.taxPaid || 0;
 
   state = { ...DEFAULT_STATE };
@@ -793,10 +897,12 @@ function doIPO() {
   state.ach = keptAch;
   state.name = keptName;
   state.cars = keptCars;
+  state.personal = keptPersonal;
   state.taxPaid = keptTaxPaid;
   state.lastSeen = Math.floor(Date.now() / 1000);
   state.lastEnergyTime = Date.now();
   state.lastTaxCheck = Date.now();
+  state.lastExpenseCheck = Date.now();
   state.energy = BASE_MAX_ENERGY;
   state.city = {};
 
@@ -807,6 +913,27 @@ function doIPO() {
   else showToast(`🎉 IPO #${keptIpo}! Множитель x${keptMult}`);
 }
 
+function hardReset() {
+  if (!confirm("Сбросить ВЕСЬ прогресс? Деньги, машины, тюнинг, город, команда, IPO и достижения будут удалены.")) return;
+  if (!confirm("Точно уверен? Это действие нельзя отменить.")) return;
+
+  state = { ...DEFAULT_STATE };
+  state.lastTaxCheck = Date.now();
+  state.lastExpenseCheck = Date.now();
+  state.lastEnergyTime = Date.now();
+  state.energy = BASE_MAX_ENERGY;
+
+  try { localStorage.removeItem("startup_sim_state"); } catch (e) {}
+  if (tg && tg.CloudStorage) {
+    try { tg.CloudStorage.removeItem("startup_sim_state"); } catch (e) {}
+  }
+  saveState();
+  render();
+  showToast("🗑 Прогресс полностью сброшен!");
+  const firstTab = document.querySelector(".tabs .tab-btn");
+  if (firstTab) firstTab.click();
+}
+
 const ACHIEVEMENTS = [
   { id: "click10", title: "10 кликов", reward: 100, cond: () => state.clicks >= 10 },
   { id: "team1", title: "Нанять первого сотрудника", reward: 200, cond: () => (state.jun + state.designer + state.marketer + state.server) >= 1 },
@@ -814,7 +941,18 @@ const ACHIEVEMENTS = [
   { id: "inc10", title: "Доход 10 ₽/сек", reward: 1000, cond: () => getNetIncomePerSec() >= 10 },
   { id: "earn10000", title: "Заработать 10 000 ₽ всего", reward: 5000, cond: () => state.totalEarned >= 10000 },
   { id: "ipo1", title: "Провести первое IPO", reward: 5000, cond: () => state.ipo >= 1 },
-  { id: "car1", title: "Купить первую Ладу", reward: 2000, cond: () => getBoughtCarsCount() >= 1 }
+  { id: "car1", title: "Купить первую Ладу", reward: 2000, cond: () => getBoughtCarsCount() >= 1 },
+  { id: "personal1", title: "Купить первую вещь для себя", reward: 1000, cond: () => getBoughtPersonalCount() >= 1 },
+  { id: "tuning1", title: "Тюнинговать первую машину", reward: 3000, cond: () => getTuningPoints() >= 1 },
+  { id: "tuning_full", title: "Полностью тюнинговать 3 машины", reward: 20000, cond: () => {
+    let full = 0;
+    if (state.cars) {
+      CARS.forEach(car => {
+        if (state.cars[car.id] && (state.cars[car.id].tuning || 0) >= 3) full++;
+      });
+    }
+    return full >= 3;
+  }}
 ];
 
 function claimAch(id) {
@@ -885,10 +1023,14 @@ function renderCars() {
   const boughtCount = getBoughtCarsCount();
   document.getElementById("carsCountText").textContent = boughtCount;
   document.getElementById("carsTotalText").textContent = CARS.length;
-  document.getElementById("carsBonusText").textContent = `+${boughtCount * 2}%`;
 
   CARS.forEach(car => {
-    const owned = !!(state.cars && state.cars[car.id]);
+    const ownedData = state.cars && state.cars[car.id];
+    const owned = !!ownedData;
+    const tuningLvl = ownedData ? (ownedData.tuning || 0) : 0;
+    const tuningPrice = getTuningPrice(car);
+    const tuningStars = "⭐".repeat(tuningLvl) + "☆".repeat(3 - tuningLvl);
+
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
@@ -896,8 +1038,32 @@ function renderCars() {
       ${owned ? `<div class="owned-badge">✅ В гараже</div>` : ""}
       <h3>${car.name}</h3>
       <p>${car.year} г. • ${car.desc}</p>
-      <div class="lvl" style="margin-bottom:8px;">Бонус: <b>+2% к клику и доходу</b></div>
-      ${!owned ? `<button class="buy-btn" id="btnCar_${car.id}" onclick="buyCar('${car.id}')">Купить (${fmt(car.price)} ₽)</button>` : ""}
+      <div class="lvl" style="margin-bottom:8px;">Цена: <b>${fmt(car.price)} ₽</b> • Не приносит доход</div>
+      ${!owned ? `<button class="buy-btn" id="btnCar_${car.id}" onclick="buyCar('${car.id}')">Купить (${fmt(car.price)} ₽)</button>` : `
+        <div class="lvl" style="margin-bottom:6px;">Тюнинг: <b>${tuningStars}</b></div>
+        ${tuningLvl < 3 ? `<button class="buy-btn orange" id="btnTuning_${car.id}" onclick="buyTuning('${car.id}')">Тюнинговать (${fmt(tuningPrice)} ₽)</button>` : `<div class="owned-badge">🔧 Тюнинг на максимуме</div>`}
+      `}
+    `;
+    container.appendChild(card);
+  });
+}
+
+function renderPersonal() {
+  const container = document.getElementById("personalList");
+  container.innerHTML = "";
+  const bought = getBoughtPersonalCount();
+  document.getElementById("personalCountText").textContent = bought;
+  document.getElementById("personalTotalText").textContent = PERSONAL_ITEMS.length;
+
+  PERSONAL_ITEMS.forEach(item => {
+    const owned = !!(state.personal && state.personal[item.id]);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      ${owned ? `<div class="owned-badge">✅ Куплено</div>` : ""}
+      <h3>${item.icon} ${item.name}</h3>
+      <p>${item.desc}</p>
+      ${!owned ? `<button class="buy-btn green" id="btnPersonal_${item.id}" onclick="buyPersonal('${item.id}')">Купить (${fmt(item.price)} ₽)</button>` : ""}
     `;
     container.appendChild(card);
   });
@@ -939,17 +1105,19 @@ function renderStage() {
 function renderTop() {
   const boughtCars = getBoughtCarsCount();
   const taxRate = getTaxRate();
+  const boughtPersonal = getBoughtPersonalCount();
   document.getElementById("balance").textContent = `${fmt(state.balance)} ₽`;
   document.getElementById("clickPower").textContent = `+${fmt(getNetClickPower())} ₽`;
   document.getElementById("income").textContent = `+${fmt(getNetIncomePerSec())} ₽/с`;
   document.getElementById("mult").textContent = `x${state.mult}`;
-  document.getElementById("carBonusText").textContent = `+${boughtCars * 2}%`;
+  document.getElementById("carsCountTop").textContent = `${boughtCars} / ${CARS.length}`;
   document.getElementById("taxRateTop").textContent = `${taxRate}%`;
-  document.getElementById("clicks").textContent = fmt(state.clicks);
+  document.getElementById("personalCountTop").textContent = `${boughtPersonal} / ${PERSONAL_ITEMS.length}`;
   document.getElementById("totalEarned").textContent = `${fmt(state.totalEarned)} ₽`;
-  document.getElementById("pitches").textContent = fmt(state.pitches);
   document.getElementById("ipoLvl").textContent = fmt(state.ipo);
   document.getElementById("taxPaidStat").textContent = `${fmt(state.taxPaid || 0)} ₽`;
+  document.getElementById("clicks").textContent = fmt(state.clicks);
+  document.getElementById("tuningPoints").textContent = fmt(getTuningPoints());
 }
 
 function renderButtons() {
@@ -1000,12 +1168,13 @@ function renderButtons() {
   CARS.forEach(car => {
     const btn = document.getElementById(`btnCar_${car.id}`);
     if (btn) btn.disabled = state.balance < car.price;
+    const tbtn = document.getElementById(`btnTuning_${car.id}`);
+    if (tbtn) tbtn.disabled = state.balance < getTuningPrice(car);
   });
-
-  const needClicks = (state.pitches + 1) * 10;
-  document.getElementById("pitchInfo").textContent = state.clicks >= needClicks
-    ? "✅ Инвестор готов слушать!"
-    : `Нужно кликов: ${fmt(needClicks)} (сейчас ${fmt(state.clicks)})`;
+  PERSONAL_ITEMS.forEach(item => {
+    const btn = document.getElementById(`btnPersonal_${item.id}`);
+    if (btn) btn.disabled = state.balance < item.price;
+  });
 
   const ipoNeed = getIpoNeed();
   document.getElementById("ipoInfo").textContent = state.totalEarned >= ipoNeed
@@ -1029,6 +1198,7 @@ function render() {
   renderButtons();
   renderCity();
   renderCars();
+  renderPersonal();
   renderAch();
 }
 
@@ -1036,6 +1206,13 @@ function switchTab(name, btn) {
   document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.getElementById(`tab-${name}`).classList.add("active");
+  btn.classList.add("active");
+}
+
+function switchSubTab(name, btn) {
+  document.querySelectorAll(".sub-section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".subtab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(`sub-${name}`).classList.add("active");
   btn.classList.add("active");
 }
 
@@ -1056,6 +1233,7 @@ setInterval(() => {
     renderButtons();
   }
   checkAdvanceTax();
+  checkExpenses();
   regenEnergy();
   renderEnergy();
 }, 1000);
